@@ -2281,11 +2281,14 @@ test(
   },
 );
 
-test('statistiques : charge par profil tracée sur 12 mois, légende et tableau de valeurs', { skip: SKIP }, async () => {
-  await open('');
-  await w(`D.getElementById('tab-stats').click(); return true;`);
-  await until(`D.querySelector('#stats-roles')`);
-  const r = await w(`const c = D.getElementById('stats-roles').closest('section');
+test(
+  'statistiques : charge par profil tracée du mois courant à décembre de l’année suivante, légende et tableau de valeurs',
+  { skip: SKIP },
+  async () => {
+    await open('');
+    await w(`D.getElementById('tab-stats').click(); return true;`);
+    await until(`D.querySelector('#stats-roles')`);
+    const r = await w(`const c = D.getElementById('stats-roles').closest('section');
     return {
       legend: [...c.querySelectorAll('.stats__legend li')].map((li) => li.textContent.trim()),
       rows: c.querySelectorAll('.rbars__list > li').length,
@@ -2294,17 +2297,24 @@ test('statistiques : charge par profil tracée sur 12 mois, légende et tableau 
       table: c.querySelectorAll('.stats__table tbody tr').length,
       heads: [...c.querySelectorAll('.stats__table thead th')].map((th) => th.textContent.trim()),
       axes: [...c.querySelectorAll('.rbars__axis')].map((p) => p.textContent.trim()),
+      first: c.querySelector('.rbars__list > li').classList.contains('rbars__row--current'),
+      last: c.querySelector('.stats__table tbody tr:last-child').firstElementChild.textContent.trim(),
+      expected: 25 - (new Date().getUTCMonth() + 1),
     };`);
-  assert.deepEqual(r.legend.slice(0, 5), ['PO', 'DA', 'DS', 'DE', 'Management ISD']);
-  assert.equal(r.rows, 12);
-  assert.equal(r.table, 12);
-  assert.equal(r.current, 1);
-  assert.ok(r.segs > 0, 'aucun segment tracé');
-  assert.equal(r.heads[0], 'Mois');
-  assert.deepEqual(r.heads.slice(-2), ['Total', 'Capacité PO, DA, DS, DE']);
-  assert.equal(r.axes.length, 2);
-  assert.equal(await w(`return W.__writes.length;`), 0);
-});
+    assert.deepEqual(r.legend.slice(0, 5), ['PO', 'DA', 'DS', 'DE', 'Management ISD']);
+    // 13 mois (décembre) à 24 (janvier) ; un de plus ou de moins au changement de mois entre fuseau et UTC
+    assert.ok(Math.abs(r.rows - r.expected) <= 1 && r.rows >= 13 && r.rows <= 24, `${r.rows} mois`);
+    assert.equal(r.table, r.rows);
+    assert.equal(r.first, true, 'le premier mois est le mois courant');
+    assert.match(r.last, /^déc\. \d{4}$/);
+    assert.equal(r.current, 1);
+    assert.ok(r.segs > 0, 'aucun segment tracé');
+    assert.equal(r.heads[0], 'Mois');
+    assert.deepEqual(r.heads.slice(-2), ['Total', 'Capacité PO, DA, DS, DE']);
+    assert.equal(r.axes.length, 2);
+    assert.equal(await w(`return W.__writes.length;`), 0);
+  },
+);
 
 /** Centre d'un élément de l'iframe, en coordonnées de la page (après l'avoir amené dans la fenêtre). */
 const centerOf = (sel) =>

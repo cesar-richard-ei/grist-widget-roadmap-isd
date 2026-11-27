@@ -8,13 +8,20 @@ import { monthKey, monthRange, monthsFrom } from './dates.js';
 import { fteHours, hoursToEtp, personMonthCapacity, spreadHours } from './capacity.js';
 import { ETP_ROLES, ETP_SPLIT, PROFILE_KEYS, profileKey } from './kanban-data.js';
 import { TENSION_FROM, rateLevel } from './team-data.js';
-import { shiftMonth } from './stats-data.js';
 
 /** Seuil de tension du taux de charge (spec §4.5) : 85 % ; au-delà de 100 %, dépassement. */
 export const RATE_TENSION = TENSION_FROM / 100;
 
-/** Fenêtre de la charge par profil : 3 mois passés, le mois courant et 8 mois à venir (12 mois). */
-export const ROLE_WINDOW = Object.freeze({ before: 3, after: 8 });
+/**
+ * Fenêtre de la charge par profil : du mois courant à décembre de l'année suivante (14 mois en novembre, 24 en
+ * janvier), la même borne que les dates de planification (maxPlanDay).
+ * @param {number} today jour courant
+ * @returns {string[]} mois 'YYYY-MM'
+ */
+export function roleWindow(today) {
+  const current = monthKey(today);
+  return monthsFrom(current, 25 - Number(current.slice(5)));
+}
 
 const round6 = (x) => Math.round(x * 1e6) / 1e6;
 
@@ -71,7 +78,7 @@ export function profileHeadcount(model) {
 }
 
 /**
- * Charge par profil et par mois, sur les 12 mois de la fenêtre (ROLE_WINDOW). Charge : heures de chaque charge
+ * Charge par profil et par mois, sur les mois de la fenêtre (roleWindow). Charge : heures de chaque charge
  * réparties sur les jours de la tâche (spreadHours), cumulées par profil (profileKey, comme le plan de charge : PO, DA, DS, DE, Mgmt =
  * Management de l'équipe ISD, Autre), en ETP du mois (1 ETP = fteHours du mois). Capacité : somme des capacités du
  * plan de charge (personMonthCapacity) des personnes actives du profil (profileKey), sans « Autre » ; taux = charge
@@ -82,8 +89,8 @@ export function profileHeadcount(model) {
  *   capacityHours:Record<string, number>, rates:Record<string, {rate:number|null, level:string}>,
  *   isdCapacity:number}[]} capacity et isdCapacity (PO, DA, DS, DE, sans le Management) en ETP
  */
-export function roleLoad(model, taskIds, today, { before, after } = ROLE_WINDOW) {
-  const window = monthsFrom(shiftMonth(monthKey(today), -before), before + 1 + after);
+export function roleLoad(model, taskIds, today) {
+  const window = roleWindow(today);
   const hours = new Map(window.map((m) => [m, Object.fromEntries(ETP_SPLIT.map((k) => [k, 0]))]));
   let any = false;
   eachCharge(model, taskIds, hours, (id, person, key, m, h) => {

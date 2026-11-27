@@ -157,8 +157,8 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
   Les touches proposées sont dans `aria-keyshortcuts` et l'aide du plateau, seulement quand l'action est permise.
   Quand des dates changent (glisser, étirer, fiche, création), l'ETP de chaque personne fait foi : les heures sont
   recalculées sur la nouvelle période.
-- **Charge par profil** (Statistiques, seule vue de charge par profil) : 12 mois (3 passés, le mois courant, 8 à
-  venir), en ETP du mois (1 ETP = capacité standard, `fteHours`). Barres empilées par profil (PO, DA, DS, DE,
+- **Charge par profil** (Statistiques, seule vue de charge par profil) : du mois courant à décembre de
+  l'année suivante (`roleWindow`), en ETP du mois (1 ETP = capacité standard, `fteHours`). Barres empilées par profil (PO, DA, DS, DE,
   Management ISD, Autre), repère de la capacité PO, DA, DS, DE de chaque mois (le Management a sa carte et sa
   capacité à part). Capacité d'un profil : somme des capacités du plan de charge (`personMonthCapacity` : quotité,
   congés, ralentissements, indisponibilités) des personnes actives du profil ; taux = charge ÷ capacité, normal sous

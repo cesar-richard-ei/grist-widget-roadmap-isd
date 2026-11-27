@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildModel } from '../widget/js/core/model.js';
 import { applyFilters, DEFAULT_FILTERS, DEFAULT_PREFS } from '../widget/js/core/filters.js';
 import { shiftMonth } from '../widget/js/core/stats-data.js';
-import { ROLE_WINDOW, roleLoad, roleSeries } from '../widget/js/core/role-load.js';
+import { roleLoad, roleSeries, roleWindow } from '../widget/js/core/role-load.js';
 import { dayOfIso, monthRange } from '../widget/js/core/dates.js';
 import { fteHours } from '../widget/js/core/capacity.js';
 import { feuille } from './fixtures/feuille.js';
@@ -37,12 +37,21 @@ test('décalage de mois, y compris d’une année à l’autre', () => {
   assert.equal(shiftMonth('2026-12', 1), '2027-01');
 });
 
-test('fenêtre : 3 mois passés, le mois courant et 8 à venir', () => {
+test('fenêtre : du mois courant à décembre de l’année suivante', () => {
   const m = withTasks([{ id: 1, start: '2026-10-01', end: '2026-10-31', charges: [{ personId: 1, heures: 10 }] }]);
   const rows = roleLoad(m, [1], today);
-  assert.equal(rows.length, ROLE_WINDOW.before + 1 + ROLE_WINDOW.after);
-  assert.equal(rows[0].month, '2026-07');
-  assert.equal(rows.at(-1).month, '2027-06');
+  assert.equal(rows.length, 15);
+  assert.equal(rows[0].month, '2026-10');
+  assert.equal(rows.at(-1).month, '2027-12');
+  assert.deepEqual(
+    rows.map((r) => r.month),
+    roleWindow(today),
+  );
+  // Janvier : 24 mois ; décembre : 13 mois
+  const jan = roleWindow(dayOfIso('2027-01-01'));
+  assert.deepEqual([jan.length, jan[0], jan.at(-1)], [24, '2027-01', '2028-12']);
+  const dec = roleWindow(dayOfIso('2026-12-31'));
+  assert.deepEqual([dec.length, dec[0], dec.at(-1)], [13, '2026-12', '2027-12']);
 });
 
 test('un mois entier chargé à la capacité standard du mois = 1 ETP', () => {
@@ -69,22 +78,22 @@ test('tâche à cheval sur deux mois : heures au prorata des jours, ETP sur la c
   const rows = roleLoad(m, [1], today);
   close(row(rows, '2026-10').DE, etp(35, '2026-10'));
   close(row(rows, '2026-11').DE, etp(35, '2026-11'));
-  assert.equal(row(rows, '2026-09').total, 0);
+  assert.equal(row(rows, '2026-09'), undefined);
   assert.equal(row(rows, '2026-12').total, 0);
 });
 
 test('bornes de la fenêtre : seules les heures des mois affichés comptent', () => {
-  // 1er juin → 31 juillet 2026 : 61 h réparties au prorata de la capacité standard (juin hors fenêtre)
+  // 1er septembre → 31 octobre 2026 : 61 h réparties au prorata de la capacité standard (septembre hors fenêtre)
   const m = withTasks([
-    { id: 1, start: '2026-06-01', end: '2026-07-31', charges: [{ personId: 1, heures: 61 }] },
-    { id: 2, start: '2027-07-01', end: '2027-07-31', charges: [{ personId: 1, heures: 99 }] },
+    { id: 1, start: '2026-09-01', end: '2026-10-31', charges: [{ personId: 1, heures: 61 }] },
+    { id: 2, start: '2028-01-01', end: '2028-01-31', charges: [{ personId: 1, heures: 99 }] },
   ]);
   const rows = roleLoad(m, [1, 2], today);
-  const july = (61 * monthFte('2026-07')) / fteHours(dayOfIso('2026-06-01'), dayOfIso('2026-07-31'));
-  close(row(rows, '2026-07').DE, etp(july, '2026-07'));
+  const oct = (61 * monthFte('2026-10')) / fteHours(dayOfIso('2026-09-01'), dayOfIso('2026-10-31'));
+  close(row(rows, '2026-10').DE, etp(oct, '2026-10'));
   close(
     rows.reduce((s, r) => s + r.total, 0),
-    etp(july, '2026-07'),
+    etp(oct, '2026-10'),
   );
   assert.deepEqual(roleLoad(m, [2], today), []);
 });
@@ -173,11 +182,11 @@ test('rendu : segments à « 0,0 » omis, boutons avec infobulle, capacité, syn
   assert.match(out, /aria-pressed="false"/);
   assert.match(out, /tabindex="-1"/);
   // Repère de capacité PO, DA, DS, DE sur chaque mois, légende
-  assert.equal((out.match(/class="rbars__cap"/g) ?? []).length, 12);
+  assert.equal((out.match(/class="rbars__cap"/g) ?? []).length, 15);
   assert.match(out, /Capacité PO, DA, DS, DE/);
   // Synthèse : une carte par profil, du mois courant à la fin de la fenêtre
   assert.equal((out.match(/class="rsum__item /g) ?? []).length, 5);
-  assert.match(out, /Synthèse de oct\. 2026 à juin 2027/);
+  assert.match(out, /Synthèse de oct\. 2026 à déc\. 2027/);
   assert.match(out, /rsum__item--over/);
   assert.match(out, /Capacité de 1 personne/);
   assert.match(out, /Le filtre Personne retient des tâches et compte toutes leurs charges/);
