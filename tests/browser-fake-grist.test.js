@@ -5465,7 +5465,7 @@ test(
   'gantt : poignées visibles au survol de la ligne, zone de 10 px, plus hautes qu’une barre de chantier',
   { skip: SKIP },
   async () => {
-    await openGanttEdit();
+    await openGanttEdit('', '2y');
     const pick = (sel) =>
       w(`const b = [...D.querySelectorAll('${sel} .gbar[data-drag]')].find((x) => x.querySelector('.gbar__grip--end'));
       if (!b) return null;
