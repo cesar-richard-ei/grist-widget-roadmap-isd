@@ -246,7 +246,9 @@ body {
 .app-tabs:empty {
   display: none;
 }
+/* Ligne d'onglets masquée, pas supprimée : le Gantt est la seule vue proposée */
 .app-tabs .fr-tabs__list {
+  display: none;
   order: 0;
   flex: 0 1 auto;
   width: auto;

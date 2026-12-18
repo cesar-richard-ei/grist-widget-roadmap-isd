@@ -40,6 +40,9 @@ session (jamais une personne : elle se désactive). Tout cela seulement si l'adr
   il est relu à chaque relecture des données et juste avant chaque enregistrement, les pages ouvertes passent en
   lecture seule sans rechargement. Absent ou illisible : édition coupée.
 
+Le titre du widget est « Diagramme de Gantt » et la ligne d'onglets est masquée (pas supprimée) : le compteur de tâches
+et les boutons « Nouveau chantier » et « Nouvelle tâche » restent affichés, les autres vues s'ouvrent par `?vue=`.
+
 Le widget s'ouvre toujours sur l'onglet Gantt : la dernière vue consultée n'est pas restaurée et les Préférences ne
 proposent plus de vue d'accueil (une valeur enregistrée avant ce retrait est ignorée). `?vue=<onglet>` (`mytasks`,
 `gantt`, `kanban`, `table`, `stats`, `synthesis`, `team`) ouvre cet onglet ; une valeur inconnue est ignorée.

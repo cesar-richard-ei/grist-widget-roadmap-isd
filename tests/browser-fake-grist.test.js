@@ -1467,12 +1467,12 @@ test(
       assert.equal(await w(`return D.querySelectorAll('#btn-new-task, #btn-new-chantier').length;`), 2, tab);
       assert.equal(await w(`return D.querySelectorAll('.view-heading [data-create]').length;`), 0, tab);
     }
-    // Compteur à gauche des boutons, sur la même ligne que les onglets
+    // Compteur à gauche des boutons, sur la même ligne
     await w(`D.getElementById('tab-kanban').click(); return true;`);
     await until(`D.querySelector('.view [data-task]')`);
     assert.ok(
       await w(`const c = D.querySelector('.task-count').getBoundingClientRect(); const b = D.getElementById('btn-new-chantier').getBoundingClientRect();
-      const t = D.getElementById('tab-kanban').getBoundingClientRect(); return c.right <= b.left && Math.abs(b.top - t.top) < 24;`),
+      return c.right <= b.left && Math.abs(b.top - c.top) < 24;`),
     );
     // 390 px : boutons visibles, dans l'écran, sans défilement horizontal de la page
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
@@ -3253,6 +3253,24 @@ test(
     assert.equal(await w(`return JSON.parse(localStorage.getItem('roadmap-isd:prefs')).ganttDeps;`), false);
     await w(`D.getElementById('pref-gantt-deps').click(); return true;`);
     await until(`D.querySelector('.gantt__body > svg.gdeps .gdeps__line')`);
+  },
+);
+
+test(
+  'en-tête : titre « Diagramme de Gantt », ligne d’onglets masquée mais présente, compteur et boutons visibles',
+  { skip: SKIP },
+  async () => {
+    await open('?edition=1&doc=doc-dev-local&ecritures=memoire');
+    assert.equal(await w(`return D.querySelector('h1').textContent.trim();`), 'Diagramme de Gantt');
+    assert.equal(await w(`return D.querySelectorAll('#app-tabs [role="tab"]').length;`), 7);
+    assert.equal(await w(`return getComputedStyle(D.querySelector('#app-tabs [role="tablist"]')).display;`), 'none');
+    assert.equal(await w(`return D.querySelector('.task-count').getBoundingClientRect().width > 0;`), true);
+    for (const id of ['btn-new-chantier', 'btn-new-task'])
+      assert.equal(await w(`return D.getElementById('${id}').getBoundingClientRect().width > 0;`), true, id);
+    // Les vues restent atteignables par l'adresse
+    await w(`D.getElementById('tab-kanban').click(); return true;`);
+    await until(`D.querySelector('#view-panel[data-view="kanban"]')`);
+    assert.equal(await w(`return W.__writes?.length ?? 0;`), 0);
   },
 );
 
