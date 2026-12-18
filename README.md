@@ -65,7 +65,7 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
   d'une autre équipe ne le fait pas entrer). Les autres projets sont masqués par défaut, avec leurs chantiers et
   tâches, et ne sont jamais modifiables dans le widget.
 - **Projets hors périmètre** : jamais proposés par défaut. Un projet hors périmètre reste visible quand la personne
-  ciblée y est impliquée : « Je suis… » avec « Mes chantiers » (voir ci-dessous), ou le filtre Personne ; ce
+  ciblée y est impliquée : « Je suis… » avec « Mes chantiers » (voir ci-dessous), ou le filtre Contributeur ; ce
   dernier est un filtre de tâche, il ne garde donc que les projets où cette personne a une tâche retenue (pas ceux
   dont elle n'est que sponsor ou responsable sans tâche).
 - **Périmètre « Tout / Mes chantiers »** (actif seulement après « Je suis… ») : « Tout » ne restreint rien ;
@@ -78,10 +78,13 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
   s'appliquent aussi aux projets et chantiers sans tâche.
 - **Recherche** : garde un élément si son titre ou celui d'un de ses ancêtres contient le texte ; un projet ou un
   chantier sans tâche n'est donc gardé que si son titre (ou celui de sa catégorie ou de son projet) correspond.
+- **Contributeur** : les personnes assignées, responsables ou chargées sur une tâche des projets proposés, groupées
+  sous leur Domaine (Team.Domaine, « Sans domaine » en dernier), par ordre alphabétique ; la personne choisie reste
+  proposée même si son projet est masqué.
 - **Domaine** : liste des Domaines (choix de Team.Domaine et Domaines des personnes). Le Domaine d'un projet est
   celui de son responsable (Projects.responsable, Team.Domaine) : choisir un Domaine garde ses projets avec leurs
   chantiers et tâches ; un projet sans responsable, ou dont le responsable n'a pas de Domaine, disparaît.
-- **Personne, Statut** (et Responsable sous « + Filtres ») : filtres de tâche. Personne : la personne est
+- **Contributeur, Statut** (et Responsable sous « + Filtres ») : filtres de tâche. Contributeur (ex-Personne) : la personne est
   assignée, responsable ou chargée ; Statut : statut de la tâche. Dès qu'un de ces filtres est actif, seuls
   restent les projets et chantiers qui ont une tâche retenue.
 - **Éléments sans tâche** : un projet ou un chantier sans tâche apparaît dans le Gantt, avec la mention « Aucune

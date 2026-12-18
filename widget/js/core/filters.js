@@ -292,7 +292,14 @@ export function filterChoices(model, f, prefs) {
     .filter((p) => !f.projet || p.key === f.projet)
     .map((p) => ({ group: p, items: p.children.filter((c) => c.kind === 'chantier') }))
     .filter((g) => g.items.length);
-  return { projets, chantiers, domaines: domainChoices(model), ...extraChoices(model, projets) };
+  const projectIds = new Set(projets.flatMap((g) => g.items.map((p) => p.projectId)));
+  return {
+    projets,
+    chantiers,
+    domaines: domainChoices(model),
+    contributeurs: contributorChoices(model, projectIds, f.person),
+    ...extraChoices(model, projets),
+  };
 }
 
 /**
@@ -322,6 +329,33 @@ function extraChoices(model, projetGroups) {
       if (!dem.has(normalize(d))) dem.set(normalize(d), d);
   const demandeurs = [...dem.values()].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
   return { responsables, demandeurs, tags: usedTags(model) };
+}
+
+/**
+ * Contributeurs proposés, groupés par Domaine : personnes assignées, responsables ou chargées sur une tâche des
+ * projets proposés (et la personne choisie). Domaines par ordre alphabétique, « sans Domaine » (chaîne vide) en dernier ; personnes par nom.
+ * @returns {{domaine:string, people:object[]}[]}
+ */
+export function contributorChoices(model, projectIds, keep = null) {
+  // Personne choisie absente des projets proposés (projet masqué) : gardée pour rester visible
+  const ids = new Set(keep !== null && model.people.has(keep) ? [keep] : []);
+  for (const t of model.tasks.values()) {
+    const pid = t.projectId ?? model.chantiers.get(t.chantierId)?.projectIds[0] ?? null;
+    if (pid !== null && !projectIds.has(pid)) continue;
+    for (const id of involved(t)) ids.add(id);
+  }
+  const byDomain = new Map();
+  for (const id of ids) {
+    const p = model.people.get(id);
+    if (!p) continue;
+    const d = p.domaine || '';
+    if (!byDomain.has(d)) byDomain.set(d, []);
+    byDomain.get(d).push(p);
+  }
+  const byName = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
+  return [...byDomain]
+    .map(([domaine, people]) => ({ domaine, people: people.sort((a, b) => byName(a.nom, b.nom)) }))
+    .sort((a, b) => (a.domaine === '') - (b.domaine === '') || byName(a.domaine, b.domaine));
 }
 
 /** Domaines proposés : choix de Team.Domaine et Domaines portés par les personnes, par ordre alphabétique. */

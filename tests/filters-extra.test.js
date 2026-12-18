@@ -75,6 +75,39 @@ test('choix du filtre Domaine, validation, pastille et préférence', () => {
   assert.equal(DEFAULT_FILTERS.domaine, '');
 });
 
+test('choix du filtre Contributeur : personnes intervenant sur les tâches, groupées par Domaine', () => {
+  const g = (choices) => choices.contributeurs.map((x) => [x.domaine, x.people.map((p) => p.nom)]);
+  const all = filterChoices(m, { ...DEFAULT_FILTERS }, { ...DEFAULT_PREFS });
+  // Domaines par ordre alphabétique, personnes par nom, « sans Domaine » ('') en dernier
+  const domains = all.contributeurs.map((x) => x.domaine);
+  assert.deepEqual(
+    domains,
+    [...domains].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'fr')),
+  );
+  assert.ok(all.contributeurs.every((x) => x.people.every((p, i, a) => i === 0 || a[i - 1].nom <= p.nom)));
+  const names = g(all).flatMap(([, n]) => n);
+  assert.ok(names.includes('Alice DE'));
+  // Projet masqué : ses seuls intervenants disparaissent ; la personne choisie reste proposée
+  const hide = { ...DEFAULT_PREFS, hiddenProjects: [30] };
+  const noDora = filterChoices(m, { ...DEFAULT_FILTERS }, hide);
+  assert.ok(
+    !g(noDora)
+      .flatMap(([, n]) => n)
+      .includes('Dora (hors ISD)'),
+  );
+  const kept = filterChoices(m, { ...DEFAULT_FILTERS, person: 4 }, hide);
+  assert.deepEqual(
+    g(kept).find(([d]) => d === 'BNDMR'),
+    ['BNDMR', ['Dora (hors ISD)']],
+  );
+  // Personne choisie inconnue : ignorée
+  assert.ok(
+    !g(filterChoices(m, { ...DEFAULT_FILTERS, person: 999 }, hide))
+      .flatMap(([, n]) => n)
+      .includes('999'),
+  );
+});
+
 test('filtre Responsable : projet, chantier ou tâche, descendants compris', () => {
   // Bob (2) responsable du chantier 100 et du projet ChatDPI (20) : toutes leurs tâches et sous-tâches
   assert.deepEqual(ids(run({ responsable: 2 })), [1000, 1001, 1002, 2000, 2001, 2010]);
