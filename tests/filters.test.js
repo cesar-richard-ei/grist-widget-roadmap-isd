@@ -28,9 +28,8 @@ test('hors périmètre et projets masqués', () => {
   assert.equal(run({}, { hiddenProjects: [30] }).taskIds.has(2010), true); // toujours visible sous ChatDPI
 });
 
-test('personne, profil ; ancien périmètre « Mes tâches » sans effet sur le filtrage', () => {
+test('personne ; ancien périmètre « Mes tâches » sans effet sur le filtrage', () => {
   assert.deepEqual([...run({ person: 5 }).taskIds].sort(), [2001, 2010]);
-  assert.deepEqual([...run({ profile: 'PO' }).taskIds].sort(), [1001]);
   assert.equal(run({ scope: 'tasks' }, { me: 1 }).taskIds.size, 8);
 });
 
@@ -154,10 +153,9 @@ test('statut et recherche (accents ignorés, ancêtres compris)', () => {
   assert.equal(normalize('Électricité  Ça'), 'electricite ca');
 });
 
-test('catégorie, projet et chantier ; l’arbre est élagué sans modifier le modèle', () => {
-  const r = run({ categorie: 'C:Projet' });
+test('projet et chantier ; l’arbre est élagué sans modifier le modèle', () => {
   assert.deepEqual(
-    r.tree.map((f) => f.title),
+    run({ projet: 'P20' }).tree.map((f) => f.title),
     ['Projet'],
   );
   assert.equal(m.tree.length, 3);
@@ -176,13 +174,9 @@ test('chantier partagé : le filtre le retient sous chacun de ses projets', () =
   assert.ok(r.tree.every((c) => c.children.every((p) => p.children.length === 1)));
 });
 
-test('choix des listes : catégories, projets selon la catégorie, chantiers selon le projet', () => {
+test('choix des listes : projets par catégorie, chantiers selon le projet', () => {
   const p = { ...DEFAULT_PREFS };
   const all = filterChoices(m, { ...DEFAULT_FILTERS }, p);
-  assert.deepEqual(
-    all.categories.map((c) => c.key),
-    ['C:Produit', 'C:Produit de données', 'C:Projet'],
-  );
   assert.deepEqual(
     all.projets.map((g) => [g.group.title, g.items.map((x) => x.title)]),
     [
@@ -191,43 +185,26 @@ test('choix des listes : catégories, projets selon la catégorie, chantiers sel
       ['Projet', ['ChatDPI']],
     ],
   );
-  const cat = filterChoices(m, { ...DEFAULT_FILTERS, categorie: 'C:Projet' }, p);
-  assert.deepEqual(
-    cat.projets.map((g) => g.group.title),
-    ['Projet'],
-  );
-  assert.deepEqual(
-    cat.chantiers.map((g) => [g.group.title, g.items.map((x) => x.key)]),
-    [['ChatDPI', ['P20/C201', 'P20/C200', 'P20/C0']]],
-  );
   const proj = filterChoices(m, { ...DEFAULT_FILTERS, projet: 'P10' }, p);
   assert.deepEqual(
     proj.chantiers.map((g) => g.items.map((x) => x.title)),
     [['Produit de Données Patient', '(sans chantier)']],
   );
-  // Hors périmètre ISD seulement si la case est cochée ; projets masqués exclus
+  // Hors périmètre ISD et projets masqués exclus
   assert.ok(!all.projets.some((g) => g.items.some((x) => x.key === 'P40')));
-  const out = filterChoices(m, { ...DEFAULT_FILTERS, includeOutOfScope: true }, { ...p, hiddenProjects: [30] });
-  assert.deepEqual(
-    out.projets.find((g) => g.group.title === 'Produit').items.map((x) => x.key),
-    ['P40'],
-  );
+  const hidden = filterChoices(m, { ...DEFAULT_FILTERS }, { ...p, hiddenProjects: [30] });
+  assert.ok(!hidden.projets.some((g) => g.items.some((x) => x.key === 'P30')));
 });
 
 test('filtres valides : clés inconnues ou incohérentes avec le niveau au-dessus retirées', () => {
   const v = (f) => validFilters(m, { ...DEFAULT_FILTERS, ...f });
-  assert.deepEqual(v({ categorie: 'C:Projet', projet: 'P20', chantier: 'P20/C200' }), {
+  assert.deepEqual(v({ projet: 'P20', chantier: 'P20/C200' }), {
     ...DEFAULT_FILTERS,
-    categorie: 'C:Projet',
     projet: 'P20',
     chantier: 'P20/C200',
   });
-  assert.equal(v({ categorie: 'F:Projet' }).categorie, '');
-  assert.equal(v({ categorie: 'P20' }).categorie, ''); // mauvais niveau
-  assert.equal(v({ categorie: 'C:Produit', projet: 'P20' }).projet, '');
   assert.equal(v({ projet: 'P10/C100' }).projet, '');
   assert.equal(v({ projet: 'P10', chantier: 'P20/C200' }).chantier, '');
-  assert.equal(v({ categorie: 'C:Produit', chantier: 'P20/C200' }).chantier, '');
   assert.equal(v({ chantier: 'P10/C100/T1000' }).chantier, '');
   const same = { ...DEFAULT_FILTERS };
   assert.equal(validFilters(m, same), same); // rien à retirer : même objet
@@ -240,7 +217,6 @@ test('étiquettes des filtres actifs', () => {
       person: 5,
       statuses: ['done'],
       search: 'x',
-      categorie: 'C:Projet',
       projet: 'P20',
       chantier: 'P20/C0',
     },
@@ -248,11 +224,11 @@ test('étiquettes des filtres actifs', () => {
   );
   assert.deepEqual(
     chips.map((c) => c.field),
-    ['search', 'categorie', 'projet', 'chantier', 'person', 'statuses'],
+    ['search', 'projet', 'chantier', 'person', 'statuses'],
   );
   assert.deepEqual(
-    chips.slice(1, 5).map((c) => c.label),
-    ['Projet', 'ChatDPI', '(sans chantier)', 'Eve DA'],
+    chips.slice(1, 4).map((c) => c.label),
+    ['ChatDPI', '(sans chantier)', 'Eve DA'],
   );
 });
 
@@ -341,33 +317,18 @@ test('préférences du tableau : ancien défaut remplacé par le nouveau, choix 
   assert.deepEqual(load('{"tableColumns":["etpOther","tache"],"tableColumnsV":2}').tableColumns, ['tache', 'etpOther']);
 });
 
-test('préférences : anciens filtres famille / produit repris au niveau correspondant', () => {
+test('préférences : ancien filtre produit repris au niveau correspondant, famille abandonnée', () => {
   const load = (json) => loadPrefs({ getItem: () => json, setItem: () => {} }).filters;
   const f = load('{"filters":{"family":"F:Projet","product":"P20"}}');
-  assert.deepEqual([f.categorie, f.projet, f.chantier], ['C:Projet', 'P20', '']);
-  assert.ok(!('family' in f) && !('product' in f));
+  assert.deepEqual([f.projet, f.chantier], ['P20', '']);
+  assert.ok(!('family' in f) && !('product' in f) && !('categorie' in f));
   // Ancien « produit » d'un produit de données : c'était un chantier
   const g = load('{"filters":{"family":"F:Données Socle Commun EDS","product":"P10/C100"}}');
-  assert.deepEqual([g.categorie, g.projet, g.chantier], ['C:Données Socle Commun EDS', '', 'P10/C100']);
-  // Une fois le modèle chargé, une catégorie disparue est retirée
-  assert.equal(validFilters(m, g).categorie, '');
+  assert.deepEqual([g.projet, g.chantier], ['', 'P10/C100']);
   assert.equal(validFilters(m, g).chantier, 'P10/C100');
-  // Ancienne famille d'un produit de données (« F:<titre du projet> ») sans produit choisi : le projet de ce titre
-  const dp = load('{"filters":{"family":"F:Données Socle Commun EDS","product":""}}');
-  assert.deepEqual((({ categorie, projet, chantier }) => [categorie, projet, chantier])(validFilters(m, dp)), [
-    '',
-    'P10',
-    '',
-  ]);
-  // Titre introuvable : la catégorie est simplement retirée
-  const lost = load('{"filters":{"family":"F:Inconnu"}}');
-  assert.deepEqual((({ categorie, projet }) => [categorie, projet])(validFilters(m, lost)), ['', '']);
   // Valeurs inattendues : ignorées
   const h = load('{"filters":{"family":3,"product":"n importe"}}');
-  assert.deepEqual([h.categorie, h.projet, h.chantier], ['', '', '']);
-  // Les nouvelles clés l'emportent sur les anciennes
-  const n = load('{"filters":{"categorie":"C:Produit","family":"F:Projet"}}');
-  assert.equal(n.categorie, 'C:Produit');
+  assert.deepEqual([h.projet, h.chantier], ['', '']);
 });
 
 test('préférences du tableau : anciennes colonnes famille / produit / tâche renommées', () => {

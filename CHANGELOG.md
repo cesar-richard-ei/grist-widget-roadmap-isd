@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Filters: the Catégorie and Profil filters, the "Hors périmètre ISD aussi" and "ISD seulement" checkboxes and their
+  "i" tooltip are removed from the filter bar, from the active-filter chips and from the reset. Their saved values
+  (`categorie`, `profile`, `includeOutOfScope`, `isdOnly`) are dropped on load and no longer filter anything; projects
+  out of the ISD scope stay hidden unless the targeted person is involved.
 - Portfolio tab removed (view, its data module, styles, labels, PDF export, `portfolioTab`/`portfolioStart`/
   `portfolioMonths` preferences). A saved view or home view "portfolio" and `?vue=portfolio` now open the Gantt.
   Its load part is merged into "Charge par profil" (Statistics), now the single load-by-profile chart, still by month

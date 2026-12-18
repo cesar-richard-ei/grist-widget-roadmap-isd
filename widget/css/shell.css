@@ -387,21 +387,6 @@ body {
   text-overflow: ellipsis;
   cursor: pointer;
 }
-.filters__checks {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-}
-.filters__checks .fr-label {
-  white-space: nowrap;
-}
-/* Case et sa pastille « i » sur une même ligne */
-.filters__checks .fr-checkbox-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
 /* Périmètre « Tout / Mes chantiers » : légende à gauche du contrôle segmenté, sur la ligne des filtres */
 .filters__scope {
   flex: none;
@@ -436,9 +421,6 @@ body {
   flex: 1 0 100%;
   flex-wrap: wrap;
   gap: var(--space-2);
-}
-.filters__checks .fr-checkbox-group {
-  margin: 0;
 }
 .fr-checkbox-group.is-disabled .fr-label {
   color: var(--color-text-muted);
@@ -593,7 +575,6 @@ body {
   .filters__panel .fr-select-group {
     width: auto;
   }
-  .filters__checks,
   .filters__scope {
     grid-column: 1 / -1;
   }

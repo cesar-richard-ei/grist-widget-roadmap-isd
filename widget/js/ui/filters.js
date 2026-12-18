@@ -1,12 +1,12 @@
 /**
- * Filtres (catégorie, projet, chantier, personne, profil, statut, périmètre « Tout / Mes chantiers »,
- * case hors périmètre, et sous « + Filtres » : responsable, demandeur, tag) et étiquettes de filtres actifs supprimables.
+ * Filtres (projet, chantier, personne, statut, périmètre « Tout / Mes chantiers »,
+ * et sous « + Filtres » : responsable, demandeur, tag) et étiquettes de filtres actifs supprimables.
  */
 import { raw } from '../core/sanitize.js';
 import { activeFilterChips, DEFAULT_FILTERS, EXTRA_FILTERS, filterChoices } from '../core/filters.js';
 import { SCOPES } from '../core/home-view.js';
 import { label, statusLabel } from '../labels.js';
-import { h, infoTip, keepFocus, personOptions, PROFILES, setupTooltips, statusBadge } from './kit.js';
+import { h, keepFocus, personOptions, setupTooltips, statusBadge } from './kit.js';
 
 /** Libellés des étiquettes de filtres actifs (à partir de activeFilterChips). */
 export function chipsFor(filters, model) {
@@ -19,14 +19,8 @@ export function chipsFor(filters, model) {
           field: c.field,
           label: label('chip.statuses', { valeur: filters.statuses.map(statusLabel).join(', ') }),
         };
-      case 'profile':
-        return { field: c.field, label: label('chip.profile', { valeur: label(`profile.group.${filters.profile}`) }) };
       case 'scope':
         return { field: c.field, label: label(`filters.scope.${filters.scope}`) };
-      case 'includeOutOfScope':
-        return { field: c.field, label: label('filters.outOfScope') };
-      case 'isdOnly':
-        return { field: c.field, label: label('filters.isdOnly') };
       default:
         return { field: c.field, label: label(`chip.${c.field}`, { valeur: c.label }) };
     }
@@ -135,12 +129,8 @@ export function createFilters(root, on, popovers) {
           ${options}
         </select>
       </div>`;
-    const select = (name, groups, flat) =>
-      field(
-        name,
-        titleOf(f[name], label(`filters.${name}.all`)),
-        flat ? groups.map((n) => option(n, f[name])) : grouped(groups, f[name]),
-      );
+    const select = (name, groups) =>
+      field(name, titleOf(f[name], label(`filters.${name}.all`)), grouped(groups, f[name]));
     const personTitle = f.person ? (model.people.get(f.person)?.nom ?? '') : label('filters.person.all');
     const respTitle = f.responsable ? (model.people.get(f.responsable)?.nom ?? '') : label('filters.responsable.all');
     keepFocus(
@@ -163,23 +153,14 @@ export function createFilters(root, on, popovers) {
             role="group"
             aria-label="${label('filters.title')}"
           >
-            ${select('categorie', choices.categories, true)}
-            ${select('projet', choices.projets, false)}
-            ${select('chantier', choices.chantiers, false)}
+            ${select('projet', choices.projets)}
+            ${select('chantier', choices.chantiers)}
             <div class="fr-select-group field">
               <label class="fr-label fr-sr-only" for="f-person">${label('filters.person')}</label>
               <select id="f-person" class="fr-select" data-filter="person" title="${personTitle}">
                 ${personOptions(model, f.person, label('filters.person.any'))}
               </select>
             </div>
-            ${field(
-              'profile',
-              f.profile ? label(`profile.group.${f.profile}`) : label('filters.profile.all.title'),
-              PROFILES.map(
-                (p) =>
-                  h`<option value="${p}" ${raw(f.profile === p ? 'selected' : '')}>${label(`profile.${p}`)}</option>`,
-              ),
-            )}
             <div class="fr-select-group field popover-anchor">
               <span class="fr-label fr-sr-only" id="lbl-status">${label('filters.status')}</span>
               <button
@@ -218,27 +199,6 @@ export function createFilters(root, on, popovers) {
               </div>
             </div>
             ${scopeHtml(f, scopeDisabled)}
-            <div class="filters__checks">
-              <div class="fr-checkbox-group fr-checkbox-group--sm">
-                <input
-                  type="checkbox"
-                  id="f-scope"
-                  data-filter-check="includeOutOfScope"
-                  ${raw(f.includeOutOfScope ? 'checked' : '')}
-                />
-                <label class="fr-label" for="f-scope">${label('filters.outOfScope')}</label>
-              </div>
-              <div class="fr-checkbox-group fr-checkbox-group--sm">
-                <input
-                  type="checkbox"
-                  id="f-isd-only"
-                  data-filter-check="isdOnly"
-                  ${raw(f.isdOnly ? 'checked' : '')}
-                />
-                <label class="fr-label" for="f-isd-only">${label('filters.isdOnly')}</label>
-                ${infoTip('tip-isd-only', label('filters.isdOnly.about'), label('filters.isdOnly.title'))}
-              </div>
-            </div>
             <button
               id="btn-more"
               type="button"
@@ -327,9 +287,7 @@ export function createFilters(root, on, popovers) {
       const v = t.value;
       const key = t.dataset.filter;
       const isId = key === 'person' || key === 'responsable';
-      on.onFilters({ [key]: isId ? (v ? Number(v) : null) : key === 'profile' ? v || null : v });
-    } else if (t.dataset.filterCheck) {
-      on.onFilters({ [t.dataset.filterCheck]: t.checked });
+      on.onFilters({ [key]: isId ? (v ? Number(v) : null) : v });
     } else if (t.dataset.scope) {
       // Choix indisponible (sans « Je suis… ») atteint aux flèches : « Tout » reste coché
       if (t.getAttribute('aria-disabled') === 'true') {

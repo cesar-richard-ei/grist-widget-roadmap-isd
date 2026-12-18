@@ -3178,65 +3178,27 @@ test(
 );
 
 test(
-  '« ISD seulement » : une carte sans personne ISD disparaît du Kanban, le compteur baisse, la pastille apparaît',
+  'filtres : Catégorie, Profil et cases de périmètre retirés de la barre, ni liste ni pastille ni infobulle',
   { skip: SKIP },
   async () => {
     await open('');
-    // Recherche sur la tâche inventée sans personne ISD (colonnes paginées : elle ne serait pas toujours visible)
     await w(
       `const s = D.getElementById('f-search'); s.value = 'externe sans ISD'; s.dispatchEvent(new W.Event('input', { bubbles: true })); return true;`,
     );
     const cards = `D.querySelectorAll('#view-panel[data-view="kanban"] .kcard').length`;
-    const count = `D.querySelector('.task-count').textContent.trim()`;
     await until(`${cards} === 1`);
-    assert.equal(await w(`return ${count};`), '1 tâche');
-    assert.equal(await w(`return D.getElementById('chip-isdOnly') === null;`), true);
-    // Aide en pastille « i » : infobulle liée au bouton, visible au focus et dans la fenêtre
-    await w(`D.querySelector('#f-isd-only ~ .info-tip .info-tip__btn').focus(); return true;`);
-    await until(`getComputedStyle(D.getElementById('tip-isd-only')).opacity === '1'`);
-    assert.equal(
-      await w(`return D.querySelector('[aria-describedby="tip-isd-only"]').getAttribute('aria-label');`),
-      'À propos de « ISD seulement »',
-    );
-    assert.equal(
-      await w(
-        `const r = D.getElementById('tip-isd-only').getBoundingClientRect(); return r.left >= 0 && r.right <= D.documentElement.clientWidth;`,
-      ),
-      true,
-    );
-    await w(`D.getElementById('f-isd-only').click(); return true;`);
-    await until(`D.getElementById('chip-isdOnly') && ${cards} === 0`);
-    assert.match(await w(`return D.getElementById('chip-isdOnly').textContent;`), /ISD seulement/);
-    assert.equal(await w(`return ${count};`), 'Aucune tâche');
-    // Décochée : la carte revient
-    await w(`D.getElementById('f-isd-only').click(); return true;`);
-    await until(`!D.getElementById('chip-isdOnly') && ${cards} === 1`);
-    assert.equal(await w(`return ${count};`), '1 tâche');
-    // Retrait de la seule pastille : la case se décoche et la carte revient
-    await w(`D.getElementById('f-isd-only').click(); return true;`);
-    await until(`D.querySelector('[data-remove="isdOnly"]') && ${cards} === 0`);
-    await w(`D.querySelector('[data-remove="isdOnly"]').click(); return true;`);
-    await until(`!D.getElementById('chip-isdOnly') && ${cards} === 1`);
-    assert.equal(await w(`return D.getElementById('f-isd-only').checked;`), false);
-    // « Tout effacer » remet la case à faux
-    await w(`D.getElementById('f-isd-only').click(); return true;`);
-    await until(`D.getElementById('btn-clear') && ${cards} === 0`);
-    await w(`D.getElementById('btn-clear').click(); return true;`);
-    await until(`!D.getElementById('chip-isdOnly') && D.getElementById('f-isd-only').checked === false`);
+    for (const id of ['f-categorie', 'f-profile', 'f-scope', 'f-isd-only', 'tip-isd-only'])
+      assert.equal(await w(`return D.getElementById('${id}') === null;`), true, id);
+    assert.equal(await w(`return D.querySelector('.filters .filters__checks, .filters .info-tip') === null;`), true);
+    // Ceux qui restent : projet, chantier, personne, statut, périmètre
+    for (const id of ['f-projet', 'f-chantier', 'f-person', 'btn-status', 'btn-more'])
+      assert.equal(await w(`return D.getElementById('${id}') !== null;`), true, id);
     assert.equal(await w(`return W.__writes?.length ?? 0;`), 0);
   },
 );
 
-test('profil « Mgmt » : filtre, étiquette et charge par profil des Statistiques', { skip: SKIP }, async () => {
+test('profil « Mgmt » : charge par profil des Statistiques', { skip: SKIP }, async () => {
   await open('');
-  await w(
-    `const s = D.getElementById('f-profile'); s.value = 'Mgmt'; s.dispatchEvent(new W.Event('change', { bubbles: true })); return true;`,
-  );
-  await until(`D.getElementById('chip-profile')`);
-  assert.match(await w(`return D.getElementById('chip-profile').textContent;`), /Profil : Management/);
-  assert.equal(await w(`return D.querySelector('#f-profile option[value="Mgmt"]').textContent.trim();`), 'Mgmt');
-  await until(`D.querySelector('#view-panel[data-view="kanban"] .kcard')`);
-  // Statistiques, charge par profil : une synthèse « Management ISD » avec sa capacité, des segments Mgmt
   await w(`D.getElementById('tab-stats').click(); return true;`);
   await until(`D.querySelector('.rsum .tone--role-mgmt')`);
   const mgmt = await w(`return D.querySelector('.rsum .tone--role-mgmt').closest('li').textContent;`);

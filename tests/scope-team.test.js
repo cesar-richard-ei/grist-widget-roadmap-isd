@@ -106,8 +106,6 @@ test('« Tout » : projet et chantier sans tâche du périmètre visibles dans l
   assert.equal(projectsOf(r.tree).includes(60), false);
   assert.equal(chantierNode(r.tree, 500).children.length, 0);
   assert.deepEqual([...r.taskIds].sort(), [1000, 1001, 1002, 1500, 2000, 2001, 2010, 3000]);
-  // Hors périmètre aussi : le projet du Management BNDMR apparaît, lui aussi sans tâche
-  assert.ok(projectsOf(run({ includeOutOfScope: true }).tree).includes(60));
 });
 
 test('« Mes chantiers » : chantier vide dont je suis contributeur, projets dont je suis responsable ou sponsor', () => {
@@ -128,8 +126,7 @@ test('« Mes chantiers » : chantier vide dont je suis contributeur, projets don
   assert.deepEqual([...eve.taskIds].sort(), [1000, 1001, 1002, 1500, 2001, 2010]);
 });
 
-test('filtres de tâche (Personne, Profil, Statut) : les éléments sans tâche sont retirés', () => {
-  assert.equal(projectsOf(run({ profile: 'DE' }).tree).includes(50), false);
+test('filtres de tâche (Personne, Statut) : les éléments sans tâche sont retirés', () => {
   assert.equal(projectsOf(run({ person: 6 }).tree).includes(50), false);
   assert.equal(projectsOf(run({ statuses: ['todo'] }).tree).includes(50), false);
 });
