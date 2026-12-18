@@ -93,6 +93,7 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
   dépend un élément (`dependDe` d'une tâche ou d'un chantier) et arrive au début de sa barre. Seules les lignes
   affichées dont la barre est dans la fenêtre portent un lien (`dependencyLinks`, `dependencyPath` de
   `core/gantt-data.js`). Lecture seule : la colonne `dependDe` n'est jamais écrite par ce tracé.
+  Préférence `ganttDeps` (vrai par défaut), case « Afficher les dépendances dans le Gantt » du panneau Préférences.
 - **Couleur du Gantt** (« Couleur par » : Étape, Statut ou **Chantier**, par défaut ; un choix enregistré est
   gardé) : en mode Chantier, chaque chantier prend une des 7 teintes `--viz-ch-1` à `--viz-ch-7`, attribuées par
   projet sur tous ses chantiers triés par titre (au-delà de 7, les teintes se recyclent ; un filtre ne change jamais

@@ -49,6 +49,8 @@ export const DEFAULT_PREFS = Object.freeze({
   /** Tri choisi ; null = ordre par défaut (projet, chantier, début). */
   tableSort: null,
   ganttScale: 'month',
+  /** Lignes de dépendance du Gantt affichées. */
+  ganttDeps: true,
   ganttColorBy: 'chantier',
   /** Version de ganttColorBy : 2 = depuis le mode « chantier » (avant, « phase » enregistré n'était pas un choix). */
   ganttColorByV: 2,
@@ -475,6 +477,7 @@ function sanitizePrefs(saved) {
     tableColumnsV: 3,
     tableSort: sanitizeSort(s.tableSort),
     ganttScale: SCALES.includes(s.ganttScale) ? s.ganttScale : DEFAULT_PREFS.ganttScale,
+    ganttDeps: s.ganttDeps !== false,
     // « phase » d'avant la version 2 : valeur par défaut d'alors, enregistrée avec le reste, pas un choix
     ganttColorBy:
       COLOR_BY.includes(s.ganttColorBy) && (s.ganttColorByV === 2 || s.ganttColorBy !== 'phase')
