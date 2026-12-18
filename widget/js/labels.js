@@ -45,6 +45,7 @@ const FR = Object.freeze({
   'me.label': 'Je suis…',
   'me.none': 'Je suis…',
   'prefs.button': 'Préférences',
+  'prefs.ganttDeps': 'Afficher les dépendances dans le Gantt',
   'prefs.theme': 'Thème',
   'prefs.theme.auto': 'Automatique',
   'prefs.theme.light': 'Clair',

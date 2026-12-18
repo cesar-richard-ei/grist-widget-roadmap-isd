@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Gantt: new `ganttDeps` preference (on by default) and checkbox in the preferences panel to hide the dependency lines.
 - Gantt: dependency lines between the bars of the displayed rows (end of the task depended on to the start of the
   dependent task or chantier, from `dependDe`). Drawn in an SVG layer without pointer events; nothing is written.
 - Filters: the Catégorie and Profil filters, the "Hors périmètre ISD aussi" and "ISD seulement" checkboxes and their

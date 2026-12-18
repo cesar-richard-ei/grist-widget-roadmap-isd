@@ -306,6 +306,11 @@ test('nom du fichier PDF', () => {
 
 test('préférences du Gantt assainies', () => {
   const load = (json) => loadPrefs({ getItem: () => json, setItem: () => {} });
+  // Lignes de dépendance : affichées par défaut, masquées seulement par un faux enregistré
+  assert.equal(DEFAULT_PREFS.ganttDeps, true);
+  assert.equal(load('{}').ganttDeps, true);
+  assert.equal(load('{"ganttDeps":false}').ganttDeps, false);
+  assert.equal(load('{"ganttDeps":"non"}').ganttDeps, true);
   assert.equal(DEFAULT_PREFS.ganttScale, 'month');
   assert.equal(DEFAULT_PREFS.ganttColorBy, 'chantier');
   assert.equal(DEFAULT_PREFS.ganttExpanded, null);

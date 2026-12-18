@@ -3222,6 +3222,13 @@ test(
       `const s = D.querySelector('.gantt__body > svg.gdeps'); return { pe: getComputedStyle(s).pointerEvents, hidden: s.getAttribute('aria-hidden') };`,
     );
     assert.deepEqual(r, { pe: 'none', hidden: 'true' });
+    // Préférence : cochée par défaut ; la décocher retire les liens et le choix est gardé
+    assert.equal(await w(`return D.getElementById('pref-gantt-deps').checked;`), true);
+    await w(`D.getElementById('pref-gantt-deps').click(); return true;`);
+    await until(`!D.querySelector('.gantt__body > svg.gdeps')`);
+    assert.equal(await w(`return JSON.parse(localStorage.getItem('roadmap-isd:prefs')).ganttDeps;`), false);
+    await w(`D.getElementById('pref-gantt-deps').click(); return true;`);
+    await until(`D.querySelector('.gantt__body > svg.gdeps .gdeps__line')`);
   },
 );
 

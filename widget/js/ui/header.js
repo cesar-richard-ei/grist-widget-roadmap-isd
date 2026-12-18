@@ -195,6 +195,10 @@ export function createHeader(root, on, popovers) {
                 aria-label="${label('prefs.button')}"
                 ${raw(prefsOpen ? '' : 'hidden')}
               >
+                <div class="popover__section fr-checkbox-group fr-checkbox-group--sm">
+                  <input type="checkbox" id="pref-gantt-deps" ${raw(prefs.ganttDeps !== false ? 'checked' : '')} />
+                  <label class="fr-label" for="pref-gantt-deps">${label('prefs.ganttDeps')}</label>
+                </div>
                 <fieldset class="fr-segmented fr-segmented--sm popover__section">
                   <legend class="fr-segmented__legend popover__title">${label('prefs.theme')}</legend>
                   <div class="fr-segmented__elements">
@@ -324,6 +328,7 @@ export function createHeader(root, on, popovers) {
     if (t.id === 'f-me') on.onMe(t.value ? Number(t.value) : null);
     else if (t.name === 'theme-choice') on.onTheme(t.value);
     else if (t.id === 'pref-home') on.onHome(t.value);
+    else if (t.id === 'pref-gantt-deps') on.onGanttDeps(t.checked);
     else if (t.dataset.hideProject) {
       const ids = [...root.querySelectorAll('[data-hide-project]:checked')].map((x) => Number(x.dataset.hideProject));
       on.onHidden(ids);
