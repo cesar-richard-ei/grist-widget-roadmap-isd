@@ -48,6 +48,33 @@ test('filtre Demandeur : projets dont le demandeur correspond, casse ignorée', 
   assert.equal(run({ demandeur: 'Inconnu' }).taskIds.size, 0);
 });
 
+test('filtre Domaine : projets dont le responsable est de ce Domaine, avec leurs chantiers et tâches', () => {
+  const isd = 'Ingénierie et sciences des données - ISD';
+  // BI Gestion (30) : responsable Dora (BNDMR) ; Données Socle (10) : Fanny (ISD) ; ChatDPI (20) : Bob, sans Domaine
+  assert.deepEqual(ids(run({ domaine: 'BNDMR' })), [2010, 3000]);
+  assert.deepEqual(ids(run({ domaine: isd })), [1000, 1001, 1002, 1500]);
+  // Projet sans responsable de ce Domaine : disparu, y compris de l'arbre
+  const tree = run({ domaine: 'BNDMR' }).tree.flatMap((c) => c.children.map((p) => p.projectId));
+  assert.deepEqual(tree, [30]);
+  assert.equal(run({ domaine: 'Inconnu' }).taskIds.size, 0);
+  // Combiné à un autre filtre
+  assert.deepEqual(ids(run({ domaine: isd, statuses: ['done'] })), [1001]);
+  // Sans Domaine : aucun choix ne retient ChatDPI
+  assert.equal(ids(run({ domaine: 'BNDMR' })).includes(2000), false);
+});
+
+test('choix du filtre Domaine, validation, pastille et préférence', () => {
+  const c = filterChoices(m, { ...DEFAULT_FILTERS }, { ...DEFAULT_PREFS });
+  assert.deepEqual(c.domaines, ['BNDMR', 'Ingénierie et sciences des données - ISD']);
+  const f = { ...DEFAULT_FILTERS, domaine: 'BNDMR' };
+  assert.equal(validFilters(m, f), f);
+  assert.equal(validFilters(m, { ...DEFAULT_FILTERS, domaine: 'Disparu' }).domaine, '');
+  assert.deepEqual(activeFilterChips(f, m), [{ field: 'domaine', label: 'BNDMR' }]);
+  assert.equal(loadPrefs(store({ filters: { domaine: 'BNDMR' } })).filters.domaine, 'BNDMR');
+  assert.equal(loadPrefs(store({ filters: { domaine: 3 } })).filters.domaine, '');
+  assert.equal(DEFAULT_FILTERS.domaine, '');
+});
+
 test('filtre Responsable : projet, chantier ou tâche, descendants compris', () => {
   // Bob (2) responsable du chantier 100 et du projet ChatDPI (20) : toutes leurs tâches et sous-tâches
   assert.deepEqual(ids(run({ responsable: 2 })), [1000, 1001, 1002, 2000, 2001, 2010]);

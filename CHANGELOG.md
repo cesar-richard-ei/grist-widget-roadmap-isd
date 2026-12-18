@@ -5,6 +5,9 @@
 - Gantt: new `ganttDeps` preference (on by default) and checkbox in the preferences panel to hide the dependency lines.
 - Gantt: dependency lines between the bars of the displayed rows (end of the task depended on to the start of the
   dependent task or chantier, from `dependDe`). Drawn in an SVG layer without pointer events; nothing is written.
+- Filters: new Domaine filter (level 1, after Chantier), saved as `domaine`, with a removable chip. The Domaine of a
+  project is its responsable's `Team.Domaine` (`projectDomain`); choosing one keeps its projects with their chantiers
+  and tasks.
 - Filters: the Catégorie and Profil filters, the "Hors périmètre ISD aussi" and "ISD seulement" checkboxes and their
   "i" tooltip are removed from the filter bar, from the active-filter chips and from the reset. Their saved values
   (`categorie`, `profile`, `includeOutOfScope`, `isdOnly`) are dropped on load and no longer filter anything; projects

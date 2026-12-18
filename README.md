@@ -78,6 +78,9 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
   s'appliquent aussi aux projets et chantiers sans tâche.
 - **Recherche** : garde un élément si son titre ou celui d'un de ses ancêtres contient le texte ; un projet ou un
   chantier sans tâche n'est donc gardé que si son titre (ou celui de sa catégorie ou de son projet) correspond.
+- **Domaine** : liste des Domaines (choix de Team.Domaine et Domaines des personnes). Le Domaine d'un projet est
+  celui de son responsable (Projects.responsable, Team.Domaine) : choisir un Domaine garde ses projets avec leurs
+  chantiers et tâches ; un projet sans responsable, ou dont le responsable n'a pas de Domaine, disparaît.
 - **Personne, Statut** (et Responsable sous « + Filtres ») : filtres de tâche. Personne : la personne est
   assignée, responsable ou chargée ; Statut : statut de la tâche. Dès qu'un de ces filtres est actif, seuls
   restent les projets et chantiers qui ont une tâche retenue.
