@@ -10,6 +10,9 @@
 - Filters: Personne is renamed Contributeur and its values are grouped under their Domaine (`contributorChoices`:
   people assigned, responsible or loaded on a task of the proposed projects, plus the chosen one). Same `person`
   filter key, so saved filters keep working.
+- Chantier form (creation window and sheet): the project list is grouped by Domaine, the Domaine of a project being its
+  responsable's (`projectOptionsByDomain`, replaces `projectOptions`); "Sans domaine" last. The ISD scope of the
+  proposed projects is unchanged.
 - Filters: new Domaine filter (level 1, after Chantier), saved as `domaine`, with a removable chip. The Domaine of a
   project is its responsable's `Team.Domaine` (`projectDomain`); choosing one keeps its projects with their chantiers
   and tasks.

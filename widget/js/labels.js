@@ -851,6 +851,7 @@ const FR = Object.freeze({
   'form.field.Projets': 'Projets',
   'form.field.Projets.empty': 'Aucun projet : ajoutez-en au moins un.',
   'form.field.Projets.add': 'Ajouter un projet…',
+  'form.field.Projets.nodomain': 'Sans domaine',
   'form.field.Projets.addLabel': 'Ajouter un projet',
   'form.field.Debut': 'Début',
   'form.field.Fin': 'Fin',

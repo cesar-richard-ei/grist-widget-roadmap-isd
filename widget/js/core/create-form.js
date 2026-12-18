@@ -11,6 +11,7 @@ import {
   validateChantier,
 } from './chantier-form.js';
 import { dateMaxError, overMaxDay } from './dates.js';
+import { projectDomain } from './model.js';
 import { chargeMaxOf, chargeRows, periodFte, readChargesCell } from './charges-edit.js';
 import { TITLE_MAX, chantierOf } from './task-form.js';
 
@@ -70,12 +71,22 @@ export function chantierOptions(model) {
     .filter((g) => g.chantiers.length);
 }
 
-/** Projets du périmètre ISD proposés pour un nouveau chantier, par titre. */
-export function projectOptions(model) {
-  return [...model.projects.values()]
-    .filter((p) => p.inScope)
-    .sort(byTitle)
-    .map((p) => ({ id: p.id, title: p.title }));
+/**
+ * Projets du périmètre ISD proposés pour un chantier, groupés par Domaine (celui du responsable du projet) : Domaines
+ * par ordre alphabétique, « sans Domaine » (chaîne vide) en dernier, projets par titre.
+ * @returns {{domaine:string, projects:{id:number, title:string}[]}[]}
+ */
+export function projectOptionsByDomain(model) {
+  const byDomain = new Map();
+  for (const p of [...model.projects.values()].filter((x) => x.inScope).sort(byTitle)) {
+    const d = projectDomain(p, model.people);
+    if (!byDomain.has(d)) byDomain.set(d, []);
+    byDomain.get(d).push({ id: p.id, title: p.title });
+  }
+  const byName = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' });
+  return [...byDomain]
+    .map(([domaine, projects]) => ({ domaine, projects }))
+    .sort((a, b) => (a.domaine === '') - (b.domaine === '') || byName(a.domaine, b.domaine));
 }
 
 /**
