@@ -6,7 +6,7 @@ import { raw } from '../core/sanitize.js';
 import { activeFilterChips, DEFAULT_FILTERS, EXTRA_FILTERS, filterChoices } from '../core/filters.js';
 import { SCOPES } from '../core/home-view.js';
 import { label, statusLabel } from '../labels.js';
-import { h, keepFocus, personOptions, setupTooltips, statusBadge } from './kit.js';
+import { h, keepFocus, setupTooltips, statusBadge } from './kit.js';
 
 /** Libellés des étiquettes de filtres actifs (à partir de activeFilterChips). */
 export function chipsFor(filters, model) {
@@ -167,7 +167,14 @@ export function createFilters(root, on, popovers) {
             <div class="fr-select-group field">
               <label class="fr-label fr-sr-only" for="f-person">${label('filters.person')}</label>
               <select id="f-person" class="fr-select" data-filter="person" title="${personTitle}">
-                ${personOptions(model, f.person, label('filters.person.any'))}
+                <option value="">${label('filters.person.any')}</option>
+                ${choices.contributeurs.map(
+                  (g) =>
+                    h`<optgroup label="${g.domaine || label('filters.person.nodomain')}">${g.people.map(
+                      (p) =>
+                        h`<option value="${p.id}" ${raw(p.id === f.person ? 'selected' : '')}>${p.nom || label('common.untitled')}</option>`,
+                    )}</optgroup>`,
+                )}
               </select>
             </div>
             <div class="fr-select-group field popover-anchor">
