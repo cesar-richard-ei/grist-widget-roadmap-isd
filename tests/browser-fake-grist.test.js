@@ -3209,6 +3209,23 @@ test('profil « Mgmt » : charge par profil des Statistiques', { skip: SKIP }, a
 });
 
 test(
+  'Gantt : une dépendance entre deux tâches visibles est tracée en SVG, sans prise de souris',
+  { skip: SKIP },
+  async () => {
+    await open('');
+    await w(`D.getElementById('tab-gantt').click(); return true;`);
+    await until(`D.querySelector('#view-panel[data-view="gantt"] .gantt__grid')`);
+    // Niveau « tâche » : les tâches des chantiers sont des lignes
+    await w(`D.getElementById('gantt-level-tache').click(); return true;`);
+    await until(`D.querySelector('.gantt__body > svg.gdeps .gdeps__line')`);
+    const r = await w(
+      `const s = D.querySelector('.gantt__body > svg.gdeps'); return { pe: getComputedStyle(s).pointerEvents, hidden: s.getAttribute('aria-hidden') };`,
+    );
+    assert.deepEqual(r, { pe: 'none', hidden: 'true' });
+  },
+);
+
+test(
   'onglet Portfolio retiré : absent des onglets, ?vue=portfolio et vue d’accueil enregistrée ouvrent le Gantt',
   { skip: SKIP },
   async () => {

@@ -343,6 +343,65 @@ export function barGeometry(scale, start, end) {
 }
 
 /**
+ * Liens de dépendance entre les barres des lignes affichées : de la fin de la tâche dont dépend un élément (dependDe
+ * d'une tâche, ou d'un chantier) au début de cet élément. Seules les lignes visibles, avec une barre dans la fenêtre
+ * de l'échelle, portent un lien ; une barre coupée garde le bord de la fenêtre.
+ * @param {object} model
+ * @param {{node:object}[]} rows lignes affichées (ganttRows)
+ * @param {{start:number, end:number, days:number}} scale
+ * @returns {{from:number, to:number, x1:number, x2:number}[]} indices de ligne, abscisses en % de la frise
+ */
+export function dependencyLinks(model, rows, scale) {
+  const geometry = rows.map((r) => {
+    const bar = nodeBar(r.node);
+    const g = bar ? barGeometry(scale, bar.start, bar.end) : null;
+    return g && !g.outside ? g : null;
+  });
+  const sources = new Map();
+  rows.forEach((r, i) => {
+    if (r.node.taskId && geometry[i]) sources.set(r.node.taskId, [...(sources.get(r.node.taskId) ?? []), i]);
+  });
+  const links = [];
+  rows.forEach((r, j) => {
+    const n = r.node;
+    const row = n.taskId
+      ? model.tasks.get(n.taskId)
+      : n.ref?.table === 'Chantiers'
+        ? model.chantiers.get(n.ref.id)
+        : null;
+    if (!row || !geometry[j]) return;
+    for (const dep of row.dependDe ?? [])
+      for (const i of sources.get(dep) ?? [])
+        links.push({ from: i, to: j, x1: geometry[i].left + geometry[i].width, x2: geometry[j].left });
+  });
+  return links;
+}
+
+/** Largeur de la grille des tracés de dépendance : 1000 unités, étirées sur la largeur de la frise. */
+export const DEP_VIEW_WIDTH = 1000;
+
+/**
+ * Tracé d'un lien de dépendance, en unités de la grille (x : DEP_VIEW_WIDTH pour la frise entière, y : pixels) :
+ * sortie à droite de la barre d'origine, coude, arrivée à gauche de la barre cible. Cible trop proche ou en
+ * arrière : le tracé passe entre deux lignes.
+ * @returns {{line:string, head:string}} ligne (chemin) et pointe de flèche
+ */
+export function dependencyPath(link, rowPx) {
+  const u = DEP_VIEW_WIDTH / 100;
+  const x1 = link.x1 * u;
+  const x2 = link.x2 * u;
+  const y1 = link.from * rowPx + rowPx / 2;
+  const y2 = link.to * rowPx + rowPx / 2;
+  const out = x1 + 6;
+  const into = x2 - 6;
+  const line =
+    into >= out
+      ? `M${x1} ${y1}H${out}V${y2}H${x2}`
+      : `M${x1} ${y1}H${out}V${y1 + Math.sign(y2 - y1) * (rowPx / 2)}H${into}V${y2}H${x2}`;
+  return { line, head: `M${x2 - 5} ${y2 - 3}L${x2} ${y2}L${x2 - 5} ${y2 + 3}Z` };
+}
+
+/**
  * Période d'un nœud : ses dates propres si les deux existent (jalon : l'échéance suffit), sinon son étendue
  * (`span`, « période déduite »).
  * @returns {{start:number, end:number, deduced:boolean}|null}
