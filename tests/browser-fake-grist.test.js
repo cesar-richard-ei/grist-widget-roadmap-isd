@@ -3191,8 +3191,14 @@ test(
       assert.equal(await w(`return D.getElementById('${id}') === null;`), true, id);
     assert.equal(await w(`return D.querySelector('.filters .filters__checks, .filters .info-tip') === null;`), true);
     // Ceux qui restent : projet, chantier, personne, statut, périmètre
-    for (const id of ['f-projet', 'f-chantier', 'f-person', 'btn-status', 'btn-more'])
+    for (const id of ['f-projet', 'f-chantier', 'f-domaine', 'f-person', 'btn-status', 'btn-more'])
       assert.equal(await w(`return D.getElementById('${id}') !== null;`), true, id);
+    // Domaine : une pastille, et le compteur de tâches suit
+    await w(
+      `const s = D.getElementById('f-domaine'); s.value = [...s.options].find((o) => o.value).value; s.dispatchEvent(new W.Event('change', { bubbles: true })); return true;`,
+    );
+    await until(`D.getElementById('chip-domaine')`);
+    assert.match(await w(`return D.getElementById('chip-domaine').textContent;`), /Domaine : /);
     assert.equal(await w(`return W.__writes?.length ?? 0;`), 0);
   },
 );

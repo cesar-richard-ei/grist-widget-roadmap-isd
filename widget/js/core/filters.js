@@ -4,6 +4,7 @@ import { COLUMNS, DEFAULT_COLUMNS, ROLE_ETP_COLUMNS } from './table-data.js';
 import { COLOR_BY, DEFAULT_LEVEL, GANTT_LEVELS, MAX_EXPANDED, SCALES, sanitizeLabelWidth } from './gantt-data.js';
 import { normalize } from './text.js';
 import { defaultScope, firstChoicePrefs, SCOPES } from './home-view.js';
+import { projectDomain } from './model.js';
 
 export { normalize };
 
@@ -12,6 +13,7 @@ export const DEFAULT_FILTERS = Object.freeze({
   search: '',
   projet: '',
   chantier: '',
+  domaine: '',
   person: null,
   statuses: [],
   /** Périmètre : « all » (tout) ou « chantiers » (Mes chantiers) ; sans effet sans « Je suis… ». */
@@ -259,6 +261,7 @@ export function applyFilters(model, f, prefs) {
         .filter((p) => !f.projet || p.key === f.projet)
         .filter((p) => projetShown(model, p, f, hidden, target))
         .filter((p) => !f.demandeur || hasDemandeur(model.projects.get(p.projectId), f.demandeur))
+        .filter((p) => !f.domaine || projectDomain(model.projects.get(p.projectId), model.people) === f.domaine)
         .map((p) => (chantierOk ? { ...p, children: p.children.filter(chantierOk) } : p))
         .filter((p) => !chantierOk || p.children.length)
         .map((p) => (chantierMine ? mine(p) : p))
@@ -289,7 +292,7 @@ export function filterChoices(model, f, prefs) {
     .filter((p) => !f.projet || p.key === f.projet)
     .map((p) => ({ group: p, items: p.children.filter((c) => c.kind === 'chantier') }))
     .filter((g) => g.items.length);
-  return { projets, chantiers, ...extraChoices(model, projets) };
+  return { projets, chantiers, domaines: domainChoices(model), ...extraChoices(model, projets) };
 }
 
 /**
@@ -321,6 +324,13 @@ function extraChoices(model, projetGroups) {
   return { responsables, demandeurs, tags: usedTags(model) };
 }
 
+/** Domaines proposés : choix de Team.Domaine et Domaines portés par les personnes, par ordre alphabétique. */
+export function domainChoices(model) {
+  const all = new Set((model.choices?.['Team.Domaine'] ?? []).filter((d) => typeof d === 'string' && d));
+  for (const p of model.people.values()) if (p.domaine) all.add(p.domaine);
+  return [...all].sort((a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base' }));
+}
+
 /** Tags utilisés par les tâches et les chantiers (les deux listes réunies), dans l'ordre alphabétique. */
 export function usedTags(model) {
   const all = new Set();
@@ -344,6 +354,7 @@ export function validFilters(model, f) {
   const ch = at(f.chantier, 'chantier');
   const chOk = Boolean(ch) && (!projetOk || ch.parentKey === projet.key);
   const respOk = f.responsable === null || f.responsable === undefined || model.people.has(f.responsable);
+  const domOk = !f.domaine || domainChoices(model).includes(f.domaine);
   const demOk = !f.demandeur || [...model.projects.values()].some((p) => hasDemandeur(p, f.demandeur));
   const tagOk = !f.tag || usedTags(model).includes(f.tag);
   const out = {
@@ -351,10 +362,11 @@ export function validFilters(model, f) {
     projet: projetOk ? f.projet : '',
     chantier: chOk ? f.chantier : '',
     ...(respOk ? {} : { responsable: null }),
+    ...(domOk ? {} : { domaine: '' }),
     ...(demOk ? {} : { demandeur: '' }),
     ...(tagOk ? {} : { tag: '' }),
   };
-  return out.projet === f.projet && out.chantier === f.chantier && respOk && demOk && tagOk ? f : out;
+  return out.projet === f.projet && out.chantier === f.chantier && respOk && domOk && demOk && tagOk ? f : out;
 }
 
 export function activeFilterChips(f, model) {
@@ -363,6 +375,7 @@ export function activeFilterChips(f, model) {
   if (f.search) chips.push({ field: 'search', label: `« ${f.search} »` });
   if (f.projet) node('projet');
   if (f.chantier) node('chantier');
+  if (f.domaine) chips.push({ field: 'domaine', label: f.domaine });
   if (f.person) chips.push({ field: 'person', label: model.people.get(f.person)?.nom ?? String(f.person) });
   if (f.responsable)
     chips.push({ field: 'responsable', label: model.people.get(f.responsable)?.nom ?? String(f.responsable) });
@@ -493,6 +506,7 @@ function sanitizePrefs(saved) {
       search: textOr(f.search, ''),
       projet: textOr(f.projet, legacy.projet),
       chantier: textOr(f.chantier, legacy.chantier),
+      domaine: textOr(f.domaine, ''),
       person: idOrNull(f.person),
       statuses: Array.isArray(f.statuses) && f.statuses.every((x) => typeof x === 'string') ? [...f.statuses] : [],
       // Ancien périmètre « Mes tâches » (tasks) et ancienne case « Mes chantiers » (mine) : « Mes chantiers », qui

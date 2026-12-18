@@ -155,6 +155,15 @@ export function createFilters(root, on, popovers) {
           >
             ${select('projet', choices.projets)}
             ${select('chantier', choices.chantiers)}
+            ${field(
+              'domaine',
+              f.domaine || label('filters.domaine.all'),
+              [
+                // Domaine choisi absent des choix (retiré entre-temps) : gardé pour rester visible
+                ...(f.domaine && !choices.domaines.includes(f.domaine) ? [f.domaine] : []),
+                ...choices.domaines,
+              ].map((d) => h`<option value="${d}" ${raw(d === f.domaine ? 'selected' : '')}>${d}</option>`),
+            )}
             <div class="fr-select-group field">
               <label class="fr-label fr-sr-only" for="f-person">${label('filters.person')}</label>
               <select id="f-person" class="fr-select" data-filter="person" title="${personTitle}">

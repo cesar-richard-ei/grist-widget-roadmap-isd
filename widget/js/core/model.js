@@ -24,6 +24,9 @@ export function isdDomainOf(people, choices = []) {
   return (Array.isArray(choices) ? choices : []).find((d) => typeof d === 'string' && ISD_DOMAIN.test(d)) ?? null;
 }
 
+/** Domaine d'un projet : celui de son responsable (Team.Domaine), vide sans responsable ou sans Domaine. */
+export const projectDomain = (project, people) => people.get(project?.responsable)?.domaine ?? '';
+
 /** Vrai si l'identifiant désigne un membre actif de l'équipe ISD (`isdTeam`, Management ISD compris). */
 export const isIsdId = (people, id) => people.get(id)?.isdTeam === true;
 

@@ -1249,6 +1249,9 @@ const FR = Object.freeze({
   'filters.responsable': 'Responsable',
   'filters.responsable.any': '— Responsable —',
   'filters.responsable.all': 'Tous les responsables',
+  'filters.domaine': 'Domaine',
+  'filters.domaine.any': '— Domaine —',
+  'filters.domaine.all': 'Tous les domaines',
   'filters.demandeur': 'Demandeur',
   'filters.demandeur.any': '— Demandeur —',
   'filters.demandeur.all': 'Tous les demandeurs',
@@ -1256,6 +1259,7 @@ const FR = Object.freeze({
   'filters.more.n': '+ Filtres ({n})',
   'filters.more.label': 'Filtres supplémentaires',
   'chip.responsable': 'Responsable : {valeur}',
+  'chip.domaine': 'Domaine : {valeur}',
   'chip.demandeur': 'Demandeur : {valeur}',
   'me.invite.title': 'Qui êtes-vous ?',
   'me.invite.help':
