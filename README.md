@@ -81,10 +81,13 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
 - **Contributeur** : les personnes assignées, responsables ou chargées sur une tâche des projets proposés, groupées
   sous leur Domaine (Team.Domaine, « Sans domaine » en dernier), par ordre alphabétique ; la personne choisie reste
   proposée même si son projet est masqué.
+- **Niveaux** : en niveau 1, Projet, Chantier, Domaine, Responsable, Tag, Statut et le périmètre ; Contributeur et
+  Demandeur sont sous « + Filtres » (le bouton compte les filtres actifs de ce niveau et s'ouvre d'office si l'un
+  d'eux est actif).
 - **Domaine** : liste des Domaines (choix de Team.Domaine et Domaines des personnes). Le Domaine d'un projet est
   celui de son responsable (Projects.responsable, Team.Domaine) : choisir un Domaine garde ses projets avec leurs
   chantiers et tâches ; un projet sans responsable, ou dont le responsable n'a pas de Domaine, disparaît.
-- **Contributeur, Statut** (et Responsable sous « + Filtres ») : filtres de tâche. Contributeur (ex-Personne) : la personne est
+- **Contributeur, Statut, Responsable, Tag** : filtres de tâche. Contributeur (ex-Personne) : la personne est
   assignée, responsable ou chargée ; Statut : statut de la tâche. Dès qu'un de ces filtres est actif, seuls
   restent les projets et chantiers qui ont une tâche retenue.
 - **Éléments sans tâche** : un projet ou un chantier sans tâche apparaît dans le Gantt, avec la mention « Aucune

@@ -18,16 +18,13 @@ export const DEFAULT_FILTERS = Object.freeze({
   statuses: [],
   /** Périmètre : « all » (tout) ou « chantiers » (Mes chantiers) ; sans effet sans « Je suis… ». */
   scope: 'all',
-  /**
-   * Filtres repliés sous « + Filtres » : responsable (projet, chantier ou tâche), demandeur (projet) et tag (de la
-   * tâche ou de son chantier).
-   */
+  /** Responsable (projet, chantier ou tâche), demandeur (projet, sous « + Filtres ») et tag (tâche ou chantier). */
   responsable: null,
   demandeur: '',
   tag: '',
 });
 /** Filtres repliés sous « + Filtres » (comptés à part sur ce bouton). */
-export const EXTRA_FILTERS = Object.freeze(['responsable', 'demandeur', 'tag']);
+export const EXTRA_FILTERS = Object.freeze(['person', 'demandeur']);
 export const DEFAULT_PREFS = Object.freeze({
   me: null,
   /** Vrai une fois l'invite « Qui êtes-vous ? » traitée (personne choisie ou « Passer ») : elle ne revient plus. */
