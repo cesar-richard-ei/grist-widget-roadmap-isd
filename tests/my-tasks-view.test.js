@@ -5,7 +5,6 @@ import { buildModel } from '../widget/js/core/model.js';
 import { dayOfIso } from '../widget/js/core/dates.js';
 import { myTasksHtml } from '../widget/js/views/my-tasks.js';
 import { scopeHtml } from '../widget/js/ui/filters.js';
-import { homeViewFieldHtml } from '../widget/js/ui/header.js';
 import { DEFAULT_FILTERS } from '../widget/js/core/filters.js';
 import { feuille } from './fixtures/feuille.js';
 
@@ -125,14 +124,4 @@ test('périmètre : contrôle segmenté Tout / Mes chantiers, indisponible sans 
   assert.equal((off.match(/aria-disabled="true"/g) ?? []).length, 1);
   assert.match(off, /aria-describedby="tip-scope"/);
   assert.match(off, /role="tooltip" id="tip-scope">Choisissez d’abord qui vous êtes/);
-});
-
-test('Préférences : « Vue d’accueil » étiquetée, dernière vue puis chaque onglet', () => {
-  const out = homeViewFieldHtml('gantt').toString();
-  assert.match(out, /<label class="fr-label popover__title" for="pref-home">Vue d’accueil<\/label>/);
-  assert.match(out, /aria-describedby="pref-home-help"/);
-  const options = [...out.matchAll(/<option value="(\w+)"/g)].map((x) => x[1]);
-  assert.deepEqual(options, ['last', 'mytasks', 'gantt', 'kanban', 'table', 'stats', 'synthesis', 'team']);
-  assert.match(out, /<option value="gantt" selected>Gantt<\/option>/);
-  assert.match(homeViewFieldHtml(null).toString(), /<option value="last" selected>Gantt \(par défaut\)<\/option>/);
 });

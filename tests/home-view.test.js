@@ -1,15 +1,7 @@
 /** Vue d'accueil par profil (P-UX-2). */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  defaultScope,
-  firstChoicePrefs,
-  HOME_LAST,
-  initialView,
-  profileOf,
-  sanitizeHomeView,
-  SCOPES,
-} from '../widget/js/core/home-view.js';
+import { defaultScope, firstChoicePrefs, initialView, profileOf, SCOPES } from '../widget/js/core/home-view.js';
 import { DEFAULT_PREFS } from '../widget/js/core/filters.js';
 import { TABS } from '../widget/js/ui/kit.js';
 
@@ -38,45 +30,40 @@ test('périmètre proposé par profil ; onglets', () => {
   assert.equal(TABS[0], 'mytasks');
 });
 
-test('vue d’accueil enregistrée : onglet ou « dernière vue » gardés, sinon null', () => {
-  assert.equal(sanitizeHomeView('gantt', TABS), 'gantt');
-  assert.equal(sanitizeHomeView(HOME_LAST, TABS), HOME_LAST);
-  assert.equal(sanitizeHomeView(null, TABS), null);
-  assert.equal(sanitizeHomeView('disparue', TABS), null);
-});
-
-test('onglet à l’ouverture : paramètre vue=, sinon vue d’accueil choisie, sinon Gantt (dernière vue jamais restaurée)', () => {
-  assert.equal(initialView({ homeView: null, view: 'gantt' }, '', TABS), 'gantt');
-  assert.equal(initialView({ homeView: null, view: 'synthesis' }, '', TABS), 'gantt');
-  assert.equal(initialView({ homeView: HOME_LAST, view: 'table' }, '', TABS), 'gantt');
-  assert.equal(initialView({ homeView: 'mytasks', view: 'table' }, '', TABS), 'mytasks');
-  assert.equal(initialView({ homeView: null, view: 'synthesis' }, '?vue=kanban', TABS), 'kanban');
-  assert.equal(initialView({ homeView: 'mytasks', view: 'table' }, '?edition=essai&vue=team', TABS), 'team');
-  assert.equal(initialView({ homeView: null, view: 'synthesis' }, '?vue=inconnue', TABS), 'gantt');
-  assert.equal(initialView({ homeView: null, view: 'synthesis' }, '?vue=', TABS), 'gantt');
-  assert.equal(initialView({ homeView: 'disparue', view: 'disparue' }, null, TABS), 'gantt');
+test('onglet à l’ouverture : paramètre vue=, sinon Gantt (dernière vue jamais restaurée)', () => {
+  assert.equal(initialView('', TABS), 'gantt');
+  assert.equal(initialView('?vue=kanban', TABS), 'kanban');
+  assert.equal(initialView('?edition=essai&vue=team', TABS), 'team');
+  assert.equal(initialView('?vue=inconnue', TABS), 'gantt');
+  assert.equal(initialView('?vue=', TABS), 'gantt');
+  assert.equal(initialView(null, TABS), 'gantt');
   assert.equal(DEFAULT_PREFS.view, 'gantt');
 });
 
-test('premier choix : plus de vue d’accueil posée ; le PO ouvre le Gantt au niveau des tâches, une seule fois', () => {
-  const first = { me: null, mePrompted: false, homeView: null };
+test('premier choix : le PO ouvre le Gantt au niveau des tâches, une seule fois', () => {
+  const first = { me: null, mePrompted: false };
   for (const p of [de, ds, da, mg, other]) assert.deepEqual(firstChoicePrefs(first, p), {});
   assert.deepEqual(firstChoicePrefs(first, po), { ganttLevel: 'tache' });
   assert.deepEqual(firstChoicePrefs({ me: 3, mePrompted: true }, po), {});
   assert.deepEqual(firstChoicePrefs({ me: null, mePrompted: true }, po), {});
 });
 
-test('onglet Portfolio retiré : vue et vue d’accueil « portfolio » enregistrées → Gantt, ?vue=portfolio → Gantt', async () => {
+test('onglet Portfolio retiré : vue « portfolio » enregistrée → Gantt, ?vue=portfolio → Gantt', async () => {
   const { loadPrefs } = await import('../widget/js/core/filters.js');
   assert.equal(TABS.includes('portfolio'), false);
   const load = (v) => loadPrefs({ getItem: () => JSON.stringify(v) });
-  const p = load({ view: 'portfolio', homeView: 'portfolio', homeViewV: 2, portfolioTab: 'load', portfolioMonths: 18 });
+  const p = load({ view: 'portfolio', portfolioTab: 'load', portfolioMonths: 18 });
   assert.equal(p.view, 'gantt');
-  assert.equal(p.homeView, null);
   for (const k of ['portfolioTab', 'portfolioStart', 'portfolioMonths']) assert.equal(k in p, false, k);
-  assert.equal(sanitizeHomeView(p.homeView, TABS), null);
-  assert.equal(initialView({ homeView: p.homeView }, '?vue=portfolio', TABS), 'gantt');
-  assert.equal(initialView({ homeView: 'portfolio' }, '', TABS), 'gantt');
+  assert.equal(initialView('?vue=portfolio', TABS), 'gantt');
   // Les autres vues enregistrées restent
-  assert.equal(load({ view: 'stats', homeView: 'stats', homeViewV: 2 }).homeView, 'stats');
+  assert.equal(load({ view: 'stats' }).view, 'stats');
+});
+
+test('vue d’accueil : plus de préférence, une valeur enregistrée est abandonnée et le widget s’ouvre sur le Gantt', async () => {
+  const { loadPrefs } = await import('../widget/js/core/filters.js');
+  const p = loadPrefs({ getItem: () => JSON.stringify({ homeView: 'synthesis', homeViewV: 2, view: 'table' }) });
+  assert.equal('homeView' in p || 'homeViewV' in p, false);
+  assert.equal('homeView' in DEFAULT_PREFS, false);
+  assert.equal(initialView('', TABS), 'gantt');
 });

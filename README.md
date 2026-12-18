@@ -40,12 +40,11 @@ session (jamais une personne : elle se désactive). Tout cela seulement si l'adr
   il est relu à chaque relecture des données et juste avant chaque enregistrement, les pages ouvertes passent en
   lecture seule sans rechargement. Absent ou illisible : édition coupée.
 
-Le widget s'ouvre toujours sur l'onglet Gantt : la dernière vue consultée n'est pas restaurée et aucune vue d'accueil
-n'est posée au « Je suis… » (les vues d'accueil enregistrées avant cette règle ont été remises à zéro une fois).
-Seule une vue d'accueil choisie ensuite dans les Préférences l'emporte (« Gantt (par défaut) » = aucune).
-`?vue=<onglet>` (`mytasks`, `gantt`, `kanban`, `table`, `stats`, `synthesis`, `team`) l'emporte sur
-tout et ouvre cet onglet ; une valeur inconnue est ignorée. L'onglet Portfolio a été retiré : `?vue=portfolio`, ou une
-vue d'accueil Portfolio enregistrée, ouvre le Gantt (sa charge est dans « Charge par profil » des Statistiques).
+Le widget s'ouvre toujours sur l'onglet Gantt : la dernière vue consultée n'est pas restaurée et les Préférences ne
+proposent plus de vue d'accueil (une valeur enregistrée avant ce retrait est ignorée). `?vue=<onglet>` (`mytasks`,
+`gantt`, `kanban`, `table`, `stats`, `synthesis`, `team`) ouvre cet onglet ; une valeur inconnue est ignorée.
+L'onglet Portfolio a été retiré : `?vue=portfolio`, ou une vue enregistrée sur Portfolio, ouvre le Gantt (sa charge
+est dans « Charge par profil » des Statistiques).
 
 La CSP n'autorise que la même origine et l'instance Grist `https://grist.numerique.gouv.fr`
 (`widget/js/config.js`), pour lire le niveau d'accès du compte.

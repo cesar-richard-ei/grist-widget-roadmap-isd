@@ -32,10 +32,6 @@ export const DEFAULT_PREFS = Object.freeze({
   hiddenProjects: [],
   theme: 'auto',
   view: 'gantt',
-  /** Vue d'accueil choisie dans les Préférences (onglet) ; null ou « last » : le Gantt. */
-  homeView: null,
-  /** Version de la vue d'accueil : sans ce marqueur, la valeur enregistrée est abandonnée une fois (arrivée sur le Gantt). */
-  homeViewV: 2,
   kanbanGroup: 'status',
   kanbanSort: 'due',
   kanbanCollapsed: [],
@@ -478,7 +474,7 @@ function sanitizeExpanded(v) {
   return keys.slice(0, MAX_EXPANDED);
 }
 
-/** Onglets retirés : une vue ou une vue d'accueil enregistrée sur l'un d'eux revient au Gantt (par défaut). */
+/** Onglets retirés : une vue enregistrée sur l'un d'eux revient au Gantt (par défaut). */
 const REMOVED_VIEWS = new Set(['portfolio']);
 const keptView = (v, fallback) => (REMOVED_VIEWS.has(v) ? fallback : v);
 
@@ -508,9 +504,6 @@ function sanitizePrefs(saved) {
       Array.isArray(s.hiddenProjects) && s.hiddenProjects.every((x) => Number.isFinite(x)) ? [...s.hiddenProjects] : [],
     theme: textOr(s.theme, DEFAULT_PREFS.theme),
     view: keptView(textOr(s.view, DEFAULT_PREFS.view), DEFAULT_PREFS.view),
-    // Validée contre les onglets par sanitizeHomeView (main.js)
-    homeView: s.homeViewV === 2 ? keptView(textOr(s.homeView, null), null) : null,
-    homeViewV: 2,
     kanbanGroup: GROUPS.includes(s.kanbanGroup) ? s.kanbanGroup : DEFAULT_PREFS.kanbanGroup,
     kanbanSort: SORTS.includes(s.kanbanSort) ? s.kanbanSort : DEFAULT_PREFS.kanbanSort,
     kanbanCollapsed:
