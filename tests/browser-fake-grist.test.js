@@ -195,10 +195,17 @@ before(async () => {
   profile = mkdtempSync(join(tmpdir(), 'roadmap-isd-chrome-'));
   chrome = spawn(
     CHROME,
-    ['--headless=new', '--disable-gpu', `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, 'about:blank'],
+    [
+      '--headless=new',
+      '--disable-gpu',
+      ...(process.env.CI ? ['--no-sandbox'] : []),
+      `--remote-debugging-port=${CDP}`,
+      `--user-data-dir=${profile}`,
+      'about:blank',
+    ],
     { stdio: 'ignore' },
   );
-  for (let i = 0; i < 100 && !ws; i++) {
+  for (let i = 0; i < 300 && !ws; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${CDP}/json`)).json();
       const page = list.find((t) => t.type === 'page');
