@@ -1,6 +1,6 @@
 /**
- * Filtres (projet, chantier, personne, statut, périmètre « Tout / Mes chantiers »,
- * et sous « + Filtres » : responsable, demandeur, tag) et étiquettes de filtres actifs supprimables.
+ * Filtres (projet, chantier, domaine, responsable, tag, statut, périmètre « Tout / Mes chantiers », et sous
+ * « + Filtres » : contributeur, demandeur) et étiquettes de filtres actifs supprimables.
  */
 import { raw } from '../core/sanitize.js';
 import { activeFilterChips, DEFAULT_FILTERS, EXTRA_FILTERS, filterChoices } from '../core/filters.js';
@@ -164,19 +164,31 @@ export function createFilters(root, on, popovers) {
                 ...choices.domaines,
               ].map((d) => h`<option value="${d}" ${raw(d === f.domaine ? 'selected' : '')}>${d}</option>`),
             )}
-            <div class="fr-select-group field">
-              <label class="fr-label fr-sr-only" for="f-person">${label('filters.person')}</label>
-              <select id="f-person" class="fr-select" data-filter="person" title="${personTitle}">
-                <option value="">${label('filters.person.any')}</option>
-                ${choices.contributeurs.map(
-                  (g) =>
-                    h`<optgroup label="${g.domaine || label('filters.person.nodomain')}">${g.people.map(
-                      (p) =>
-                        h`<option value="${p.id}" ${raw(p.id === f.person ? 'selected' : '')}>${p.nom || label('common.untitled')}</option>`,
-                    )}</optgroup>`,
-                )}
-              </select>
-            </div>
+            ${field(
+              'responsable',
+              respTitle,
+              [
+                // Responsable choisi absent des choix (projet masqué ou hors périmètre) : gardé pour rester visible
+                ...(f.responsable &&
+                !choices.responsables.some((p) => p.id === f.responsable) &&
+                model.people.has(f.responsable)
+                  ? [model.people.get(f.responsable)]
+                  : []),
+                ...choices.responsables,
+              ].map(
+                (p) =>
+                  h`<option value="${p.id}" ${raw(p.id === f.responsable ? 'selected' : '')}>${p.nom || label('common.untitled')}</option>`,
+              ),
+            )}
+            ${field(
+              'tag',
+              f.tag || label('filters.tag.all'),
+              [
+                // Tag choisi absent des données (retiré entre-temps) : gardé pour rester visible
+                ...(f.tag && !choices.tags.includes(f.tag) ? [f.tag] : []),
+                ...choices.tags,
+              ].map((t) => h`<option value="${t}" ${raw(t === f.tag ? 'selected' : '')}>${t}</option>`),
+            )}
             <div class="fr-select-group field popover-anchor">
               <span class="fr-label fr-sr-only" id="lbl-status">${label('filters.status')}</span>
               <button
@@ -231,22 +243,19 @@ export function createFilters(root, on, popovers) {
               aria-label="${label('filters.more.label')}"
               ${raw(moreOpen ? '' : 'hidden')}
             >
-              ${field(
-                'responsable',
-                respTitle,
-                [
-                  // Responsable choisi absent des choix (projet masqué ou hors périmètre) : gardé pour rester visible
-                  ...(f.responsable &&
-                  !choices.responsables.some((p) => p.id === f.responsable) &&
-                  model.people.has(f.responsable)
-                    ? [model.people.get(f.responsable)]
-                    : []),
-                  ...choices.responsables,
-                ].map(
-                  (p) =>
-                    h`<option value="${p.id}" ${raw(p.id === f.responsable ? 'selected' : '')}>${p.nom || label('common.untitled')}</option>`,
-                ),
-              )}
+              <div class="fr-select-group field">
+                <label class="fr-label fr-sr-only" for="f-person">${label('filters.person')}</label>
+                <select id="f-person" class="fr-select" data-filter="person" title="${personTitle}">
+                  <option value="">${label('filters.person.any')}</option>
+                  ${choices.contributeurs.map(
+                    (g) =>
+                      h`<optgroup label="${g.domaine || label('filters.person.nodomain')}">${g.people.map(
+                        (p) =>
+                          h`<option value="${p.id}" ${raw(p.id === f.person ? 'selected' : '')}>${p.nom || label('common.untitled')}</option>`,
+                      )}</optgroup>`,
+                  )}
+                </select>
+              </div>
               ${field(
                 'demandeur',
                 f.demandeur || label('filters.demandeur.all'),
@@ -255,15 +264,6 @@ export function createFilters(root, on, popovers) {
                   ...(f.demandeur && !choices.demandeurs.includes(f.demandeur) ? [f.demandeur] : []),
                   ...choices.demandeurs,
                 ].map((d) => h`<option value="${d}" ${raw(d === f.demandeur ? 'selected' : '')}>${d}</option>`),
-              )}
-              ${field(
-                'tag',
-                f.tag || label('filters.tag.all'),
-                [
-                  // Tag choisi absent des données (retiré entre-temps) : gardé pour rester visible
-                  ...(f.tag && !choices.tags.includes(f.tag) ? [f.tag] : []),
-                  ...choices.tags,
-                ].map((t) => h`<option value="${t}" ${raw(t === f.tag ? 'selected' : '')}>${t}</option>`),
               )}
             </div>
           </div>
@@ -332,7 +332,7 @@ export function createFilters(root, on, popovers) {
       moreOpen = !moreOpen;
       b.setAttribute('aria-expanded', String(moreOpen));
       document.getElementById('filters-more').hidden = !moreOpen;
-      if (moreOpen) document.getElementById('f-responsable')?.focus();
+      if (moreOpen) document.getElementById('f-person')?.focus();
     } else if (b.id === 'btn-status') {
       popovers.toggle('status');
     } else if (b.dataset.remove) {

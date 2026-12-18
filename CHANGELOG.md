@@ -5,6 +5,8 @@
 - Gantt: new `ganttDeps` preference (on by default) and checkbox in the preferences panel to hide the dependency lines.
 - Gantt: dependency lines between the bars of the displayed rows (end of the task depended on to the start of the
   dependent task or chantier, from `dependDe`). Drawn in an SVG layer without pointer events; nothing is written.
+- Filters: Responsable and Tag move to level 1 (in place of Contributeur); Contributeur moves under "+ Filtres"
+  with Demandeur (`EXTRA_FILTERS` = `person`, `demandeur`).
 - Filters: Personne is renamed Contributeur and its values are grouped under their Domaine (`contributorChoices`:
   people assigned, responsible or loaded on a task of the proposed projects, plus the chosen one). Same `person`
   filter key, so saved filters keep working.

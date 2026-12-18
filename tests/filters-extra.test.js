@@ -158,7 +158,8 @@ test('étiquettes : responsable (nom) et demandeur', () => {
   assert.deepEqual(activeFilterChips({ ...DEFAULT_FILTERS, responsable: 999 }, m), [
     { field: 'responsable', label: '999' },
   ]);
-  assert.deepEqual(EXTRA_FILTERS, ['responsable', 'demandeur', 'tag']);
+  // Niveau 2 : Contributeur (clé person) et Demandeur ; Responsable et Tag sont en niveau 1
+  assert.deepEqual(EXTRA_FILTERS, ['person', 'demandeur']);
   assert.deepEqual(activeFilterChips({ ...DEFAULT_FILTERS, tag: 'atelier' }, m), [{ field: 'tag', label: 'atelier' }]);
 });
 

@@ -68,7 +68,9 @@ test('invite « Qui êtes-vous ? » : dialogue non modal nommé, personnes ISD p
 
 test('« + Filtres » : nombre de filtres actifs repliés', () => {
   assert.equal(extraCount({ ...DEFAULT_FILTERS }), 0);
-  assert.equal(extraCount({ ...DEFAULT_FILTERS, responsable: 3 }), 1);
+  assert.equal(extraCount({ ...DEFAULT_FILTERS, person: 4 }), 1);
+  // Responsable, Tag et Domaine sont en niveau 1 : ils ne comptent pas sur « + Filtres »
+  assert.equal(extraCount({ ...DEFAULT_FILTERS, responsable: 3, tag: 'atelier', domaine: 'BNDMR' }), 0);
   assert.equal(extraCount({ ...DEFAULT_FILTERS, responsable: 3, demandeur: 'DSN', person: 4 }), 2);
 });
 

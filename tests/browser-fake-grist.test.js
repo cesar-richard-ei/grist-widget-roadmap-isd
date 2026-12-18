@@ -3193,6 +3193,17 @@ test(
     // Ceux qui restent : projet, chantier, personne, statut, périmètre
     for (const id of ['f-projet', 'f-chantier', 'f-domaine', 'f-person', 'btn-status', 'btn-more'])
       assert.equal(await w(`return D.getElementById('${id}') !== null;`), true, id);
+    // Niveaux : Responsable et Tag au niveau 1 ; Contributeur seulement sous « + Filtres »
+    const inMore = (id) => w(`return Boolean(D.getElementById('${id}')?.closest('#filters-more'));`);
+    assert.equal(await inMore('f-responsable'), false);
+    assert.equal(await inMore('f-tag'), false);
+    assert.equal(await inMore('f-person'), true);
+    assert.equal(await w(`return D.getElementById('filters-more').hidden;`), true);
+    await w(`D.getElementById('btn-more').click(); return true;`);
+    await until(`!D.getElementById('filters-more').hidden`);
+    assert.equal(await w(`return D.activeElement.id;`), 'f-person');
+    await w(`D.getElementById('btn-more').click(); return true;`);
+    await until(`D.getElementById('filters-more').hidden`);
     // Domaine : une pastille, et le compteur de tâches suit
     await w(
       `const s = D.getElementById('f-domaine'); s.value = [...s.options].find((o) => o.value).value; s.dispatchEvent(new W.Event('change', { bubbles: true })); return true;`,
