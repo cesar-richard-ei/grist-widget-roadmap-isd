@@ -857,16 +857,8 @@ export function render(el, ctx) {
     host.style.setProperty('--gantt-label', `${widthInfo().value}px`);
     for (const n of copy.querySelectorAll('[data-resizer], .gantt__corner .fr-sr-only')) n.remove();
     for (const n of copy.querySelectorAll('[id]')) n.removeAttribute('id');
-    // La capture ne résout pas la largeur en CSS du calque des dépendances : dimensions en pixels, mesurées à l'écran
-    const liveDeps = live.querySelector('.gdeps');
-    const copyDeps = copy.querySelector('.gdeps');
-    if (liveDeps && copyDeps) {
-      const box = liveDeps.getBoundingClientRect();
-      copyDeps.setAttribute('width', String(Math.round(box.width)));
-      copyDeps.setAttribute('height', String(Math.round(box.height)));
-      copyDeps.style.width = `${box.width}px`;
-      copyDeps.style.height = `${box.height}px`;
-    }
+    // La capture déforme le calque SVG des dépendances (liens décalés) : il n'est pas imprimé
+    for (const n of copy.querySelectorAll('.gdeps')) n.remove();
     for (const b of copy.querySelectorAll('.grow__toggle[data-expanded]')) {
       b.className = 'grow__toggle';
       b.textContent = b.dataset.expanded === 'true' ? '▾' : '▸';
