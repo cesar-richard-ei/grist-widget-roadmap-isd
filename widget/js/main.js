@@ -760,6 +760,11 @@ const chrome = createChrome(el, {
     persist();
     renderView();
   },
+  onGanttDeps(on) {
+    state.prefs = { ...state.prefs, ganttDeps: on };
+    persist();
+    renderView();
+  },
   onRefresh: () => reload(),
   // Un formulaire modifié demande Enregistrer / Abandonner / Continuer avant de quitter la fiche
   onCloseDetail: () => editor.requestLeave(() => chrome.closeDetail()),

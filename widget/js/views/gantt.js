@@ -678,7 +678,7 @@ export function render(el, ctx) {
             ${headHtml(scale, ctx.today, width)}
             <div class="gantt__body" role="rowgroup">
               ${linesHtml(scale, ctx.today)}
-              ${depsHtml(ctx.model, rows, scale)}
+              ${saved.ganttDeps === false ? '' : depsHtml(ctx.model, rows, scale)}
               ${
                 rows.length
                   ? raw(
