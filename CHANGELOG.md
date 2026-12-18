@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- PDF export: the dependency lines keep their place (the layer is given a pixel size in the printable copy).
 - Gantt: new `ganttDeps` preference (on by default) and checkbox in the preferences panel to hide the dependency lines.
 - Gantt: dependency lines between the bars of the displayed rows (end of the task depended on to the start of the
   dependent task or chantier, from `dependDe`). Drawn in an SVG layer without pointer events; nothing is written.
