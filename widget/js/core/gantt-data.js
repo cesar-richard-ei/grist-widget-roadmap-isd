@@ -4,6 +4,8 @@ import { normalize } from './text.js';
 import { label } from '../labels.js';
 
 export const SCALES = Object.freeze(['week', 'month', 'year', '2y']);
+/** Événement du bouton « Exporter en PDF » de l'en-tête, écouté par le Gantt. */
+export const EXPORT_PDF_EVENT = 'roadmap:export-pdf';
 export const COLOR_BY = Object.freeze(['phase', 'status', 'chantier']);
 export const PHASES = Object.freeze(['instruction', 'realisation', 'mep']);
 /** Statuts colorés en mode « statut » ; tout autre statut prend la couleur neutre « autre ». */

@@ -131,6 +131,9 @@ export function createHeader(root, on, popovers) {
               value="${prefs.filters.search}"
             />
           </div>
+          <button type="button" id="btn-export-pdf" class="fr-btn fr-btn--sm fr-btn--secondary header-export">
+            ${label('gantt.pdf')}
+          </button>
           <div class="header-actions">
             <div class="popover-anchor me-anchor">
               <label class="fr-sr-only" for="f-me">${label('me.label')}</label>
@@ -310,6 +313,7 @@ export function createHeader(root, on, popovers) {
     const t = e.target.closest('button');
     if (!t) return;
     if (t.id === 'btn-refresh') on.onRefresh();
+    else if (t.id === 'btn-export-pdf') on.onExportPdf();
     else if (t.id === 'btn-theme') on.onTheme(isDark() ? 'light' : 'dark');
     else if (t.dataset.meSkip !== undefined) skip();
     else if (t.dataset.mePick) {

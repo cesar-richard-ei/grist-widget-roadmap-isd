@@ -16,6 +16,9 @@
 - Filters: new Domaine filter (level 1, after Chantier), saved as `domaine`, with a removable chip. The Domaine of a
   project is its responsable's `Team.Domaine` (`projectDomain`); choosing one keeps its projects with their chantiers
   and tasks.
+- Gantt: the "Exporter en PDF" button moves from the view heading to the header, right of the search box, as narrow as
+  possible (`width: min-content`) and shown in the Gantt only. It asks the Gantt for the export with the
+  `roadmap:export-pdf` event. The export itself is unchanged.
 - Filters: the Catégorie and Profil filters, the "Hors périmètre ISD aussi" and "ISD seulement" checkboxes and their
   "i" tooltip are removed from the filter bar, from the active-filter chips and from the reset. Their saved values
   (`categorie`, `profile`, `includeOutOfScope`, `isdOnly`) are dropped on load and no longer filter anything; projects

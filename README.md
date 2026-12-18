@@ -105,6 +105,9 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
   affichées dont la barre est dans la fenêtre portent un lien (`dependencyLinks`, `dependencyPath` de
   `core/gantt-data.js`). Lecture seule : la colonne `dependDe` n'est jamais écrite par ce tracé.
   Préférence `ganttDeps` (vrai par défaut), case « Afficher les dépendances dans le Gantt » du panneau Préférences.
+- **Export PDF** : bouton « Exporter en PDF » dans l'en-tête, à droite de la recherche et le plus étroit possible
+  (`width: min-content`), affiché dans le Gantt seulement. Il demande l'export au Gantt par l'événement
+  `roadmap:export-pdf` (`EXPORT_PDF_EVENT` de `core/gantt-data.js`) et passe en occupé pendant la préparation.
 - **Couleur du Gantt** (« Couleur par » : Étape, Statut ou **Chantier**, par défaut ; un choix enregistré est
   gardé) : en mode Chantier, chaque chantier prend une des 7 teintes `--viz-ch-1` à `--viz-ch-7`, attribuées par
   projet sur tous ses chantiers triés par titre (au-delà de 7, les teintes se recyclent ; un filtre ne change jamais

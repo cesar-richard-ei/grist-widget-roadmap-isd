@@ -89,6 +89,21 @@ body {
   margin: 0;
 }
 
+/* Export PDF : à droite de la recherche, le plus étroit possible, seulement dans le Gantt */
+.header-export {
+  flex: none;
+  width: min-content;
+  margin: 0 0 0 var(--space-2);
+  line-height: 1.1;
+  text-align: center;
+}
+.app:not([data-view='gantt']) .header-export {
+  display: none;
+}
+.app[data-view='gantt'] .header-export[aria-busy] {
+  cursor: progress;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
