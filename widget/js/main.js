@@ -16,6 +16,7 @@ import { FLAGS_FILE } from './config.js';
 import { applyToTables, createWriter, decodeRow } from './core/grist-writer.js';
 import { editAvailability } from './core/task-form.js';
 import { dragTarget } from './core/gantt-drag.js';
+import { EXPORT_PDF_EVENT } from './core/gantt-data.js';
 import { parisToday } from './core/write-encode.js';
 import { buildModel } from './core/model.js';
 import { captureScrolls, dataFingerprint, needsRender, restoreScrolls } from './core/reload-state.js';
@@ -758,6 +759,7 @@ const chrome = createChrome(el, {
     renderView();
   },
   onRefresh: () => reload(),
+  onExportPdf: () => document.dispatchEvent(new CustomEvent(EXPORT_PDF_EVENT)),
   // Un formulaire modifié demande Enregistrer / Abandonner / Continuer avant de quitter la fiche
   onCloseDetail: () => editor.requestLeave(() => chrome.closeDetail()),
   onDetailRef: (ref) => editor.requestLeave(() => openDetailFromDetail(ref)),

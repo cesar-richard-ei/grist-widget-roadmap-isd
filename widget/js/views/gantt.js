@@ -25,6 +25,7 @@ import {
 import {
   COLOR_BY,
   DEFAULT_LEVEL,
+  EXPORT_PDF_EVENT,
   GANTT_LEVELS,
   PHASES,
   SCALES,
@@ -104,7 +105,18 @@ const memory = {
   dragView: null,
   notice: null,
   touchSel: null,
+  exportNow: null,
 };
+if (typeof document !== 'undefined') document.addEventListener(EXPORT_PDF_EVENT, () => memory.exportNow?.());
+
+/** Bouton « Exporter en PDF » de l'en-tête : occupé pendant la préparation du fichier. */
+function syncPdfButton(busy) {
+  const b = typeof document === 'undefined' ? null : document.getElementById('btn-export-pdf');
+  if (!b) return;
+  b.disabled = busy;
+  b.toggleAttribute('aria-busy', busy);
+  b.textContent = label(busy ? 'gantt.pdf.busy' : 'gantt.pdf');
+}
 /** Durée pendant laquelle le message d'un geste annulé survit aux nouveaux rendus (ms). */
 const NOTICE_MS = 5000;
 /** Message d'un geste annulé, gardé en mémoire pour les rendus qui suivent. */
@@ -608,11 +620,7 @@ export function render(el, ctx) {
     keepFocus(
       el,
       h`<div class="gantt" style="--gantt-label:${width.value}px">
-        ${viewHeading(
-          label('heading.gantt.title'),
-          label('heading.gantt.sub'),
-          h`<button type="button" id="gantt-pdf" class="fr-btn fr-btn--sm fr-btn--secondary fr-btn--icon-left fr-icon-download-line" data-pdf ${raw(st.busy ? 'disabled aria-busy="true"' : '')}>${label(st.busy ? 'gantt.pdf.busy' : 'gantt.pdf')}</button>`,
-        )}
+        ${viewHeading(label('heading.gantt.title'), label('heading.gantt.sub'))}
         <div class="gantt__bar">
           <fieldset class="fr-segmented fr-segmented--sm gantt__scales">
             <legend class="fr-segmented__legend gantt__legend-title">${label('gantt.scale')}</legend>
@@ -872,6 +880,7 @@ export function render(el, ctx) {
     const legend = pdfLegend(st.colorBy);
     st.busy = true;
     st.notice = '';
+    syncPdfButton(true);
     paint();
     const name = pdfFilenameOfDay('gantt', ctx.today);
     let mod = null;
@@ -893,10 +902,13 @@ export function render(el, ctx) {
     } finally {
       print.host.remove();
       st.busy = false;
+      syncPdfButton(false);
       // Vue redessinée entre-temps (données rechargées) : ce rendu-ci n'est plus affiché
       if (gen === memory.generation && el.isConnected) paint();
     }
   }
+
+  memory.exportNow = exportGantt;
 
   el.onclick = (e) => {
     const t = e.target.closest('[data-toggle]');
@@ -907,7 +919,6 @@ export function render(el, ctx) {
       st.anchor = dir === 0 ? todayAnchor(st.scale, ctx.today) : shiftAnchor(st.scale, st.anchor, dir);
       return paint();
     }
-    if (e.target.closest('[data-pdf]')) return void exportGantt();
     const add = e.target.closest('[data-add-dates]');
     if (add) {
       const ref = rows[Number(add.dataset.addDates)]?.node.ref;

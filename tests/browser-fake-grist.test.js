@@ -3275,6 +3275,32 @@ test(
 );
 
 test(
+  'Exporter en PDF : bouton de l’en-tête à droite de la recherche, étroit, dans le Gantt seulement',
+  { skip: SKIP },
+  async () => {
+    await open('');
+    // Ouvert sur le Kanban : le bouton y est masqué
+    assert.equal(await w(`return getComputedStyle(D.getElementById('btn-export-pdf')).display;`), 'none');
+    await w(`D.getElementById('tab-gantt').click(); return true;`);
+    await until(`D.querySelector('#view-panel[data-view="gantt"]')`);
+    assert.equal(await w(`return D.querySelectorAll('#gantt-pdf, [data-pdf]').length;`), 0);
+    const geo = await w(
+      `const b = D.getElementById('btn-export-pdf').getBoundingClientRect(); const s = D.querySelector('.header-search').getBoundingClientRect();
+      return { right: b.left >= s.right - 1, sameRow: Math.abs((b.top + b.height / 2) - (s.top + s.height / 2)) < 40, w: b.width, minContent: getComputedStyle(D.getElementById('btn-export-pdf')).width };`,
+    );
+    assert.equal(geo.right, true);
+    assert.equal(geo.sameRow, true);
+    assert.ok(geo.w > 0 && geo.w < 130, `largeur ${geo.w}`);
+    // Le clic demande l'export au Gantt (événement), sans rien écrire
+    await w(
+      `W.__exportAsked = 0; D.addEventListener('roadmap:export-pdf', () => { W.__exportAsked++; }); D.getElementById('btn-export-pdf').click(); return true;`,
+    );
+    assert.equal(await w(`return W.__exportAsked;`), 1);
+    assert.equal(await w(`return W.__writes?.length ?? 0;`), 0);
+  },
+);
+
+test(
   'onglet Portfolio retiré : absent des onglets, ?vue=portfolio et vue d’accueil enregistrée ouvrent le Gantt',
   { skip: SKIP },
   async () => {

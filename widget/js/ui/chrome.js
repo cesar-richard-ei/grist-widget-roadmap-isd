@@ -13,7 +13,7 @@ import { createTabs } from './tabs.js';
  * Crée la coquille sur les conteneurs de index.html.
  * @param {{header:HTMLElement, alerts:HTMLElement, tabs:HTMLElement, filters:HTMLElement, main:HTMLElement, detail:HTMLElement}} el
  * @param {{onFilters(partial:object):void, onClearFilters():void, onMe(id:number|null):void, onMeSkip():void,
- *          onTheme(t:string):void,
+ *          onTheme(t:string):void, onExportPdf():void,
  *          onHidden(ids:number[]):void, onView(id:string):void, onRefresh():void, onCloseDetail():void}} on
  */
 export function createChrome(el, on) {
