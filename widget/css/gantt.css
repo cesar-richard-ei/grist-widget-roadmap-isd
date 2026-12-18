@@ -290,6 +290,26 @@
   right: 0;
   pointer-events: none;
 }
+/* Dépendances : un SVG par-dessus les lignes, étiré sur la frise (x en millièmes de largeur, y en pixels) */
+.gdeps {
+  position: absolute;
+  top: 0;
+  left: var(--gantt-label);
+  width: calc(100% - var(--gantt-label));
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+.gdeps__line {
+  fill: none;
+  stroke: var(--color-text-muted);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+.gdeps__head {
+  fill: var(--color-text-muted);
+  stroke: none;
+}
 .gantt__line {
   position: absolute;
   top: 0;

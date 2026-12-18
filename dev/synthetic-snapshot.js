@@ -333,6 +333,11 @@ export function syntheticSnapshot(today = new Date(), { aph = false } = {}) {
     Description: 'Chantier fictif sans tâche.',
     tags: null,
   });
+  // Dépendance de planning (fin-début) entre deux tâches proches d'aujourd'hui, pour les liens du Gantt
+  {
+    const near = tasks.filter((t) => t.parentTask === 0 && t.Chantier === 3 && t.dateDebut > day(-3));
+    if (near.length >= 2) near[1].dependDe = ['L', near[0].id];
+  }
   // Tâche où personne de l'équipe ISD n'intervient (assignée et chargée à des personnes hors ISD), dans le premier
   // chantier d'un projet du périmètre : masquée par le filtre « ISD seulement ». Ajoutée en dernier, les autres
   // identifiants ne bougent pas

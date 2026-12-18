@@ -37,6 +37,9 @@ import {
   clampLabelWidth,
   colorKey,
   defaultLabelWidth,
+  DEP_VIEW_WIDTH,
+  dependencyLinks,
+  dependencyPath,
   expandableKeys,
   fadedOnWhite,
   ganttRows,
@@ -439,6 +442,16 @@ function headHtml(scale, today, width) {
   </div>`;
 }
 
+/** Lignes de dépendance entre les barres des lignes affichées (au-dessus des barres, sans prise de souris). */
+function depsHtml(model, rows, scale) {
+  const links = dependencyLinks(model, rows, scale);
+  if (!links.length) return '';
+  const paths = links.map((l) => dependencyPath(l, ROW_PX));
+  return h`<svg class="gdeps" viewBox="0 0 ${DEP_VIEW_WIDTH} ${rows.length * ROW_PX}" preserveAspectRatio="none" style="height:${rows.length * ROW_PX}px" aria-hidden="true" focusable="false">
+    ${paths.map((p) => h`<path class="gdeps__line" d="${p.line}"/><path class="gdeps__head" d="${p.head}"/>`)}
+  </svg>`;
+}
+
 function linesHtml(scale, today) {
   const showToday = today >= scale.start && today <= scale.end;
   return h`<div class="gantt__lines" aria-hidden="true">
@@ -665,6 +678,7 @@ export function render(el, ctx) {
             ${headHtml(scale, ctx.today, width)}
             <div class="gantt__body" role="rowgroup">
               ${linesHtml(scale, ctx.today)}
+              ${depsHtml(ctx.model, rows, scale)}
               ${
                 rows.length
                   ? raw(

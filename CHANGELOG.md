@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Gantt: dependency lines between the bars of the displayed rows (end of the task depended on to the start of the
+  dependent task or chantier, from `dependDe`). Drawn in an SVG layer without pointer events; nothing is written.
 - Filters: the Catégorie and Profil filters, the "Hors périmètre ISD aussi" and "ISD seulement" checkboxes and their
   "i" tooltip are removed from the filter bar, from the active-filter chips and from the reset. Their saved values
   (`categorie`, `profile`, `includeOutOfScope`, `isdOnly`) are dropped on load and no longer filter anything; projects
