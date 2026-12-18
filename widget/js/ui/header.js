@@ -4,10 +4,9 @@
  * projets masqués).
  */
 import { shouldPromptMe } from '../core/filters.js';
-import { HOME_LAST } from '../core/home-view.js';
 import { raw } from '../core/sanitize.js';
 import { label } from '../labels.js';
-import { h, icon, ICONS, isdPeopleByProfile, keepFocus, personOptions, TABS, THEMES } from './kit.js';
+import { h, icon, ICONS, isdPeopleByProfile, keepFocus, personOptions, THEMES } from './kit.js';
 
 /** Vrai si le thème rendu est sombre (attribut posé par main.js et theme-boot.js). */
 const isDark = () => document.documentElement.getAttribute('data-fr-theme') === 'dark';
@@ -48,25 +47,6 @@ export function meInviteHtml(model) {
         ${label('me.invite.skip')}
       </button>
     </div>
-  </div>`;
-}
-
-/**
- * Choix « Vue d'accueil » des Préférences : dernière vue consultée, puis chaque onglet. Sans vue d'accueil
- * enregistrée (aucune personne choisie), « Dernière vue consultée » est sélectionnée : c'est le comportement réel.
- * @param {string|null} homeView
- */
-export function homeViewFieldHtml(homeView) {
-  const current = homeView ?? HOME_LAST;
-  const option = (value, text) =>
-    h`<option value="${value}" ${raw(value === current ? 'selected' : '')}>${text}</option>`;
-  return h`<div class="popover__section prefs-home">
-    <label class="fr-label popover__title" for="pref-home">${label('prefs.home')}</label>
-    <p class="popover__help" id="pref-home-help">${label('prefs.home.help')}</p>
-    <select id="pref-home" class="fr-select" aria-describedby="pref-home-help">
-      ${option(HOME_LAST, label('prefs.home.last'))}
-      ${TABS.map((t) => option(t, label(`view.${t}`)))}
-    </select>
   </div>`;
 }
 
@@ -217,7 +197,6 @@ export function createHeader(root, on, popovers) {
                     )}
                   </div>
                 </fieldset>
-                ${homeViewFieldHtml(prefs.homeView)}
                 <fieldset class="popover__section">
                   <legend class="popover__title">${label('prefs.hidden')}</legend>
                   <p class="popover__help">${label('prefs.hidden.help')}</p>
@@ -287,12 +266,6 @@ export function createHeader(root, on, popovers) {
     if (select) select.value = id === null ? '' : String(id);
   }
 
-  /** Après le premier choix d'une personne : « Vue d'accueil » des Préférences à jour, sans redessiner l'en-tête. */
-  function syncHome(homeView) {
-    const select = document.getElementById('pref-home');
-    if (select) select.value = homeView ?? HOME_LAST;
-  }
-
   /** Après un changement de thème : bouton soleil / lune et choix des préférences à jour. */
   function syncTheme(theme) {
     const dark = isDark();
@@ -327,7 +300,6 @@ export function createHeader(root, on, popovers) {
     const t = e.target;
     if (t.id === 'f-me') on.onMe(t.value ? Number(t.value) : null);
     else if (t.name === 'theme-choice') on.onTheme(t.value);
-    else if (t.id === 'pref-home') on.onHome(t.value);
     else if (t.id === 'pref-gantt-deps') on.onGanttDeps(t.checked);
     else if (t.dataset.hideProject) {
       const ids = [...root.querySelectorAll('[data-hide-project]:checked')].map((x) => Number(x.dataset.hideProject));
@@ -350,5 +322,5 @@ export function createHeader(root, on, popovers) {
     else if (t.dataset.editUndo !== undefined) on.onUndo?.();
   });
 
-  return { render, syncSearch, cancelSearch, setRefreshing, closeInvite, syncMe, syncHome, syncTheme };
+  return { render, syncSearch, cancelSearch, setRefreshing, closeInvite, syncMe, syncTheme };
 }

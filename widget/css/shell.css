@@ -680,8 +680,3 @@ body {
     margin: var(--space-4) 0;
   }
 }
-
-/* Préférences : « Vue d'accueil » */
-.prefs-home .fr-select {
-  margin-top: var(--space-1);
-}

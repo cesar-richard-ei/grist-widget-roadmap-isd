@@ -20,6 +20,8 @@
   "i" tooltip are removed from the filter bar, from the active-filter chips and from the reset. Their saved values
   (`categorie`, `profile`, `includeOutOfScope`, `isdOnly`) are dropped on load and no longer filter anything; projects
   out of the ISD scope stay hidden unless the targeted person is involved.
+- Preferences: the "Vue d'accueil" option is removed (field, `homeView`/`homeViewV` preference, `sanitizeHomeView`,
+  `HOME_LAST`). The widget always opens on the Gantt, or on the tab named by `?vue=`; a saved home view is ignored.
 - Portfolio tab removed (view, its data module, styles, labels, PDF export, `portfolioTab`/`portfolioStart`/
   `portfolioMonths` preferences). A saved view or home view "portfolio" and `?vue=portfolio` now open the Gantt.
   Its load part is merged into "Charge par profil" (Statistics), now the single load-by-profile chart, still by month

@@ -1460,9 +1460,6 @@ const FR = Object.freeze({
   'mytasks.empty.none': 'Aucune tâche en cours ou à venir pour {nom}.',
   'mytasks.empty.none.hint':
     'Les tâches terminées ne sont pas affichées. Les autres onglets montrent toute la Feuille de route.',
-  'prefs.home': 'Vue d’accueil',
-  'prefs.home.help': 'Onglet affiché à l’ouverture du widget.',
-  'prefs.home.last': 'Gantt (par défaut)',
 });
 
 const STATUS_KEYS = new Set(['todo', 'inprogress', 'review', 'done']);

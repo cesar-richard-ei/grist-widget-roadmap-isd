@@ -22,7 +22,7 @@ import { captureScrolls, dataFingerprint, needsRender, restoreScrolls } from './
 import { estimationIdsOfTable } from './core/estimation.js';
 import { applyFilters, choosePerson, DEFAULT_FILTERS, loadPrefs, savePrefs, validFilters } from './core/filters.js';
 import { dayInZone, maxPlanDay, monthKey, monthsFrom } from './core/dates.js';
-import { initialView, sanitizeHomeView } from './core/home-view.js';
+import { initialView } from './core/home-view.js';
 import { label } from './labels.js';
 import { createChrome } from './ui/chrome.js';
 import { TABS, THEMES } from './ui/kit.js';
@@ -93,15 +93,13 @@ function safeStorage() {
 }
 const storage = safeStorage();
 
-/** Préférences au démarrage : l'onglet ouvert est vue= de l'adresse, la vue d'accueil (P-UX-2), sinon le Gantt. */
+/** Préférences au démarrage : l'onglet ouvert est vue= de l'adresse, sinon le Gantt. */
 function initialPrefs() {
   const p = loadPrefs(storage);
-  const homeView = sanitizeHomeView(p.homeView, TABS);
   return {
     ...p,
     filters: { ...DEFAULT_FILTERS, ...p.filters },
-    homeView,
-    view: initialView({ homeView }, window.location.search, TABS),
+    view: initialView(window.location.search, TABS),
     theme: THEMES.includes(p.theme) ? p.theme : 'auto',
   };
 }
@@ -726,17 +724,11 @@ const chrome = createChrome(el, {
   onFilters: setFilters,
   onClearFilters: clearFilters,
   onMe(id) {
-    // Périmètre du profil posé au premier choix ; il suit ensuite la personne choisie. Tout premier choix : vue
-    // d'accueil du profil enregistrée et ouverte.
+    // Périmètre du profil posé au premier choix ; il suit ensuite la personne choisie.
     state.prefs = choosePerson(state.prefs, id, state.model?.people.get(id) ?? null);
     persist();
     chrome.syncMe(state.prefs.me);
-    chrome.syncHome(state.prefs.homeView);
     renderFiltersAndView();
-  },
-  onHome(value) {
-    state.prefs = { ...state.prefs, homeView: value };
-    persist();
   },
   onMeSkip() {
     state.prefs = { ...state.prefs, mePrompted: true };
