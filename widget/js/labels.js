@@ -1,6 +1,6 @@
 /** Tous les textes affichés par le widget (français uniquement). Interpolation : `{nom}`. */
 const FR = Object.freeze({
-  'app.title': 'Roadmap ISD',
+  'app.title': 'Diagramme de Gantt',
   'app.readonly': 'Lecture seule — l’édition n’est pas ouverte sur cette page',
   'app.refresh': 'Actualiser',
   'app.refreshing': 'Actualisation…',

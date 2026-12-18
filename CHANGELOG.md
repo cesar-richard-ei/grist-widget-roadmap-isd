@@ -22,6 +22,8 @@
   out of the ISD scope stay hidden unless the targeted person is involved.
 - Preferences: the "Vue d'accueil" option is removed (field, `homeView`/`homeViewV` preference, `sanitizeHomeView`,
   `HOME_LAST`). The widget always opens on the Gantt, or on the tab named by `?vue=`; a saved home view is ignored.
+- Header: the title becomes "Diagramme de Gantt" and the tab row is hidden with CSS (the tabs stay in the DOM and
+  reachable with `?vue=`); the task count and the "Nouveau chantier" / "Nouvelle tâche" buttons are kept.
 - Portfolio tab removed (view, its data module, styles, labels, PDF export, `portfolioTab`/`portfolioStart`/
   `portfolioMonths` preferences). A saved view or home view "portfolio" and `?vue=portfolio` now open the Gantt.
   Its load part is merged into "Charge par profil" (Statistics), now the single load-by-profile chart, still by month
