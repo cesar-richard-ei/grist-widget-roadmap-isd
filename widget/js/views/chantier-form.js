@@ -10,7 +10,7 @@ import {
   chantierTaskIds,
   reattachPlan,
 } from '../core/chantier-form.js';
-import { projectOptions } from '../core/create-form.js';
+import { projectOptionsByDomain } from '../core/create-form.js';
 import { formatDateFr } from '../core/dates.js';
 import { priorityText } from '../core/kanban-data.js';
 import { raw } from '../core/sanitize.js';
@@ -42,7 +42,9 @@ export function projetsControl(st, model) {
   const p = st.prefix ?? 'tf';
   const can = st.can('Projets').ok && !st.busy;
   const chosen = st.draft.Projets;
-  const rest = projectOptions(model).filter((x) => !chosen.includes(x.id));
+  const groups = projectOptionsByDomain(model)
+    .map((g) => ({ ...g, projects: g.projects.filter((x) => !chosen.includes(x.id)) }))
+    .filter((g) => g.projects.length);
   return h`${
     chosen.length
       ? h`<ul class="list tf-chips" aria-label="${label('form.field.Projets')}">${chosen.map((id) => projectChip(model, id, can))}</ul>`
@@ -51,7 +53,7 @@ export function projetsControl(st, model) {
     <label class="fr-sr-only" for="${p}-Projets">${label('form.field.Projets.addLabel')}</label>
     <select id="${p}-Projets" class="fr-select tf-add" data-add-projet ${attrs(st, 'Projets')}>
       <option value="" selected>${label('form.field.Projets.add')}</option>
-      ${rest.map((x) => h`<option value="${x.id}">${untitled(x.title)}</option>`)}
+      ${groups.map((g) => h`<optgroup label="${g.domaine || label('form.field.Projets.nodomain')}">${g.projects.map((x) => h`<option value="${x.id}">${untitled(x.title)}</option>`)}</optgroup>`)}
     </select>`;
 }
 

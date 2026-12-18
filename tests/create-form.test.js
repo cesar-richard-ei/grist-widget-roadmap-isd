@@ -27,7 +27,7 @@ import {
   newTaskFields,
   parseTarget,
   prefillFromFilters,
-  projectOptions,
+  projectOptionsByDomain,
   setNewMilestone,
   targetValue,
   validateNewChantier,
@@ -117,7 +117,22 @@ test('options de rattachement : chantiers sous chaque projet ISD ; valeurs « ch
   assert.ok(!opts.some((g) => g.project.id === 40));
   const shared = opts.filter((g) => g.chantiers.some((c) => c.id === 201)).map((g) => g.project.id);
   assert.deepEqual(shared.sort(), [20, 30]);
-  assert.ok(projectOptions(model).every((p) => p.id !== 40));
+  // Liste des projets d'un chantier : groupée par Domaine du responsable, hors périmètre exclus
+  const byDomain = projectOptionsByDomain(model);
+  assert.ok(byDomain.every((g) => g.projects.every((p) => p.id !== 40)));
+  const domains = byDomain.map((g) => g.domaine);
+  assert.deepEqual(
+    domains,
+    [...domains].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'fr')),
+  );
+  assert.ok(byDomain.every((g) => g.projects.every((p, i, a) => i === 0 || a[i - 1].title <= p.title)));
+  assert.deepEqual(
+    byDomain.flatMap((g) => g.projects.map((p) => p.id)).sort(),
+    [...model.projects.values()]
+      .filter((p) => p.inScope)
+      .map((p) => p.id)
+      .sort(),
+  );
   assert.equal(targetValue(201, 30), '201:30');
   assert.equal(targetValue(null, 30), '');
   assert.deepEqual(parseTarget('201:30'), { chantierId: 201, projectId: 30 });

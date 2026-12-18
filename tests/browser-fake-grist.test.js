@@ -1337,6 +1337,13 @@ test(
     await until(`D.querySelector('dialog.cdlg[open] #cf-Nom_du_chantier')`);
     assert.equal(await w(`return D.activeElement.id;`), 'cf-Nom_du_chantier');
     assert.equal(await w(`return D.querySelectorAll('dialog .fr-error-text').length;`), 0);
+    // Liste des projets groupée par Domaine : chaque projet proposé est sous un titre de Domaine
+    assert.equal(
+      await w(
+        `const o = [...D.querySelectorAll('#cf-Projets option[value]:not([value=""])')]; return o.length > 0 && o.every((x) => x.parentElement.tagName === 'OPTGROUP' && x.parentElement.label);`,
+      ),
+      true,
+    );
     await clickOn('#cf-create-open');
     await until(`D.querySelectorAll('dialog .fr-error-text').length === 2`);
     assert.equal(await w(`return W.__writes.length;`), 0);
