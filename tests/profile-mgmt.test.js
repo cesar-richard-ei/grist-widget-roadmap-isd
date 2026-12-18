@@ -1,19 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildModel } from '../widget/js/core/model.js';
-import {
-  activeFilterChips,
-  applyFilters,
-  DEFAULT_FILTERS,
-  DEFAULT_PREFS,
-  loadPrefs,
-} from '../widget/js/core/filters.js';
+import { applyFilters, DEFAULT_FILTERS, DEFAULT_PREFS } from '../widget/js/core/filters.js';
 import { PROFILE_KEYS, profileKey } from '../widget/js/core/kanban-data.js';
 import { profileHeadcount, roleLoad, summarizeMonths } from '../widget/js/core/role-load.js';
 import { personMonthCapacity } from '../widget/js/core/capacity.js';
 import { teamLoad, teamTotals } from '../widget/js/core/team-data.js';
 import { dayOfIso } from '../widget/js/core/dates.js';
-import { PROFILES } from '../widget/js/ui/kit.js';
 import { label } from '../widget/js/labels.js';
 import { feuille } from './fixtures/feuille.js';
 
@@ -29,7 +22,6 @@ const view = applyFilters(m, DEFAULT_FILTERS, DEFAULT_PREFS);
 
 test('profils : PO, DA, DS, DE puis Mgmt (Management actif de l’équipe ISD seulement)', () => {
   assert.deepEqual(PROFILE_KEYS, ['PO', 'DA', 'DS', 'DE', 'Mgmt']);
-  assert.deepEqual(PROFILES, PROFILE_KEYS);
   const key = (id) => profileKey(m.people.get(id), m);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(key), ['DE', 'PO', null, null, 'DA', 'Mgmt', null]);
   assert.equal(profileKey(undefined, m), null);
@@ -40,29 +32,11 @@ test('profils : PO, DA, DS, DE puis Mgmt (Management actif de l’équipe ISD se
   assert.equal(profileKey(off.people.get(6), off), null);
 });
 
-test('filtre Profil « Mgmt » : tâches où un Management ISD est impliqué ; libellés « Mgmt » et « Management »', () => {
-  assert.deepEqual([...applyFilters(m, { ...DEFAULT_FILTERS, profile: 'Mgmt' }, DEFAULT_PREFS).taskIds], [1002]);
-  // Gus (Management d'un autre Domaine) seul sur une tâche : pas retenue
-  const model = withManagers();
-  model.tasks.get(3000).assignees = [7];
-  model.tasks.get(3000).charges = [];
-  model.tasks.get(3000).responsable = null;
-  const ids = applyFilters(model, { ...DEFAULT_FILTERS, profile: 'Mgmt', includeOutOfScope: true }, DEFAULT_PREFS);
-  assert.equal(ids.taskIds.has(3000), false);
-  assert.deepEqual(activeFilterChips({ ...DEFAULT_FILTERS, profile: 'Mgmt' }, m), [
-    { field: 'profile', label: 'Mgmt' },
-  ]);
+test('libellés « Mgmt » et « Management »', () => {
   assert.equal(label('profile.Mgmt'), 'Mgmt');
   // Libellé court « Mgmt » (options, colonnes) ; complet « Management » (étiquette, légende, infobulle), comme
   // les badges de rôle (roleSpan)
   assert.equal(label('profile.group.Mgmt'), label('profile.group.Management'));
-});
-
-test('préférences : profil « Mgmt » conservé, valeur inconnue retirée', () => {
-  const load = (v) => loadPrefs({ getItem: () => JSON.stringify(v), setItem() {} });
-  assert.equal(load({ filters: { profile: 'Mgmt' } }).filters.profile, 'Mgmt');
-  assert.equal(load({ filters: { profile: 'Management' } }).filters.profile, null);
-  assert.equal(load({ filters: { profile: 'DE' } }).filters.profile, 'DE');
 });
 
 test('Statistiques : effectif, charge et capacité Mgmt par mois (Management ISD seulement)', () => {

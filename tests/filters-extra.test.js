@@ -62,9 +62,8 @@ test('filtre Responsable : projet, chantier ou tâche, descendants compris', () 
 test('filtre Responsable : responsable du projet seulement (Projects.responsable)', () => {
   // Fanny (6) n'est responsable que du projet Données Socle (10) : toutes ses tâches, chantier virtuel compris
   assert.deepEqual(ids(run({ responsable: 6 })), [1000, 1001, 1002, 1500]);
-  // Dora (4) : projet BI Gestion (30, chantier partagé compris) ; projet hors périmètre (40) si la case est cochée
+  // Dora (4) : projet BI Gestion (30, chantier partagé compris) ; le projet hors périmètre (40) n'est pas proposé
   assert.deepEqual(ids(run({ responsable: 4 })), [2010, 3000]);
-  assert.deepEqual(ids(run({ responsable: 4, includeOutOfScope: true })), [2010, 3000, 4001]);
 });
 
 test('choix de « + Filtres » : responsables par nom et demandeurs triés, limités aux projets proposés', () => {
@@ -77,12 +76,10 @@ test('choix de « + Filtres » : responsables par nom et demandeurs triés, limi
   const noSocle = filterChoices(m, { ...DEFAULT_FILTERS }, { ...DEFAULT_PREFS, hiddenProjects: [10] });
   assert.ok(!noSocle.responsables.some((p) => p.nom === 'Fanny Manager'));
   assert.deepEqual(c.demandeurs, ['DIM', 'Direction', 'DSN', 'DST']);
-  // Projet masqué : ses demandeurs disparaissent ; hors périmètre seulement si la case est cochée
+  // Projet masqué : ses demandeurs disparaissent ; hors périmètre jamais proposés
   const hidden = filterChoices(m, { ...DEFAULT_FILTERS }, { ...DEFAULT_PREFS, hiddenProjects: [30] });
   assert.ok(!hidden.demandeurs.includes('Direction'));
   assert.ok(!c.demandeurs.includes('Hors'));
-  const out = filterChoices(m, { ...DEFAULT_FILTERS, includeOutOfScope: true }, { ...DEFAULT_PREFS });
-  assert.ok(out.demandeurs.includes('Hors'));
 });
 
 test('filtres valides : responsable inconnu et demandeur absent retirés, sinon objet inchangé', () => {

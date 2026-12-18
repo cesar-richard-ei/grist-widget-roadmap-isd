@@ -1,9 +1,8 @@
 /** Filtres (toutes vues) et préférences locales (navigateur). Voir spec §4.3 et §5. */
-import { GROUPS, PROFILE_KEYS, SORTS, profileKey } from './kanban-data.js';
+import { GROUPS, SORTS } from './kanban-data.js';
 import { COLUMNS, DEFAULT_COLUMNS, ROLE_ETP_COLUMNS } from './table-data.js';
 import { COLOR_BY, DEFAULT_LEVEL, GANTT_LEVELS, MAX_EXPANDED, SCALES, sanitizeLabelWidth } from './gantt-data.js';
 import { normalize } from './text.js';
-import { chantierInvolvesIsd, projectInvolvesIsd, taskInvolvesIsd } from './model.js';
 import { defaultScope, firstChoicePrefs, SCOPES } from './home-view.js';
 
 export { normalize };
@@ -11,17 +10,12 @@ export { normalize };
 export const PREFS_KEY = 'roadmap-isd:prefs';
 export const DEFAULT_FILTERS = Object.freeze({
   search: '',
-  categorie: '',
   projet: '',
   chantier: '',
   person: null,
-  profile: null,
   statuses: [],
   /** Périmètre : « all » (tout) ou « chantiers » (Mes chantiers) ; sans effet sans « Je suis… ». */
   scope: 'all',
-  includeOutOfScope: false,
-  /** Masque les chantiers et les tâches où personne de l'équipe ISD n'intervient (dans les projets affichés). */
-  isdOnly: false,
   /**
    * Filtres repliés sous « + Filtres » : responsable (projet, chantier ou tâche), demandeur (projet) et tag (de la
    * tâche ou de son chantier).
@@ -124,10 +118,10 @@ const onProject = (p, id) =>
 /** Personnes ciblées par le périmètre (Mes chantiers) et le filtre Personne. */
 const targetOf = (f, prefs) => [f.scope !== 'all' ? prefs.me : null, f.person].filter(Boolean);
 
-/** Vrai si le projet est proposé : non masqué, et dans le périmètre ISD sauf case « hors périmètre » cochée. */
+/** Vrai si le projet est proposé : non masqué, et dans le périmètre ISD. */
 function projetShown(model, p, f, hidden, who = []) {
   if (hidden.has(p.projectId)) return false;
-  if (f.includeOutOfScope || model.projects.get(p.projectId)?.inScope === true) return true;
+  if (model.projects.get(p.projectId)?.inScope === true) return true;
   return who.length > 0 && projectInvolves(model, p, who);
 }
 
@@ -183,40 +177,6 @@ function myChantierMatcher(model, me) {
 }
 
 /**
- * Mémorise, pour une application des filtres, les tâches qui impliquent l'ISD (règle partagée du modèle) :
- * chaque tâche n'est évaluée qu'une fois, que ce soit pour l'élagage de l'arbre ou pour les tâches retenues.
- */
-function isdTaskTester(model) {
-  const memo = new Map();
-  return (taskId) => {
-    if (!memo.has(taskId)) memo.set(taskId, taskInvolvesIsd(model.tasks.get(taskId), model.people));
-    return memo.get(taskId);
-  };
-}
-
-/**
- * « ISD seulement » : élague un projet de l'arbre. Une tâche ou sous-tâche reste si elle implique l'ISD ou si un de
- * ses descendants l'implique (le parent garde l'arbre) ; un chantier reste s'il garde une tâche ou si son
- * responsable ou un contributeur est de l'équipe ISD (alors éventuellement vide) ; « (sans chantier) » suit ses
- * tâches ; le projet reste s'il garde un chantier ou s'il est porté par l'ISD par lui-même (sans tâche).
- * @returns {object|null} le projet élagué, ou null s'il ne reste rien
- */
-function isdOnlyProject(model, project, involvesIsd) {
-  const task = (n) => {
-    const children = n.children.map(task).filter(Boolean);
-    return involvesIsd(n.taskId) || children.length ? { ...n, children } : null;
-  };
-  const chantier = (n) => {
-    const children = n.children.map(task).filter(Boolean);
-    const row = n.ref?.table === 'Chantiers' ? model.chantiers.get(n.ref.id) : null;
-    return children.length || (row && chantierInvolvesIsd(row, model.people)) ? { ...n, children } : null;
-  };
-  const children = project.children.map(chantier).filter(Boolean);
-  const own = projectInvolvesIsd(model.projects.get(project.projectId), model.people);
-  return children.length || own ? { ...project, children } : null;
-}
-
-/**
  * Arbre filtré (catégorie → projet → chantier → tâche → sous-tâche) et tâches retenues.
  * @returns {{tree:object[], taskIds:Set<number>}}
  */
@@ -237,18 +197,15 @@ export function applyFilters(model, f, prefs) {
   const hidden = new Set(prefs.hiddenProjects);
   const taskIds = new Set();
   const target = targetOf(f, prefs);
-  const taskLevel = Boolean(f.person || f.profile || f.statuses.length || f.responsable || f.tag);
+  const taskLevel = Boolean(f.person || f.statuses.length || f.responsable || f.tag);
   const chantierOk = f.chantier ? chantierMatcher(model, f.chantier) : null;
 
-  const involvesIsd = f.isdOnly ? isdTaskTester(model) : null;
   const taskOk = (task, respHit, onlyMine, tagHit) => {
-    if (involvesIsd && !involvesIsd(task.id)) return false;
     if (f.responsable && !respHit) return false;
     if (f.tag && !tagHit) return false;
     const who = involved(task);
     if (onlyMine && !who.has(me)) return false;
     if (f.person && !who.has(f.person)) return false;
-    if (f.profile && ![...who].some((id) => profileKey(model.people.get(id), model) === f.profile)) return false;
     if (f.statuses.length && !f.statuses.includes(task.status)) return false;
     return true;
   };
@@ -295,7 +252,6 @@ export function applyFilters(model, f, prefs) {
   const catHit = (cat) => q !== '' && normalize(cat.title).includes(q);
 
   const tree = model.tree
-    .filter((cat) => !f.categorie || cat.key === f.categorie)
     .map((cat) => {
       const projets = cat.children
         .filter((p) => !f.projet || p.key === f.projet)
@@ -304,8 +260,6 @@ export function applyFilters(model, f, prefs) {
         .map((p) => (chantierOk ? { ...p, children: p.children.filter(chantierOk) } : p))
         .filter((p) => !chantierOk || p.children.length)
         .map((p) => (chantierMine ? mine(p) : p))
-        .filter(Boolean)
-        .map((p) => (involvesIsd ? isdOnlyProject(model, p, involvesIsd) : p))
         .filter(Boolean)
         .map((p) => prune(p, catHit(cat)))
         .filter(Boolean);
@@ -316,14 +270,13 @@ export function applyFilters(model, f, prefs) {
 }
 
 /**
- * Choix des listes Catégorie, Projet (selon la catégorie) et Chantier (selon le projet, sinon la catégorie),
- * limités aux projets proposés (périmètre ISD sauf case cochée, hors projets masqués).
- * @returns {{categories:object[], projets:{group:object, items:object[]}[], chantiers:{group:object, items:object[]}[]}}
+ * Choix des listes Projet et Chantier (selon le projet), limités aux projets proposés (périmètre ISD, hors
+ * projets masqués).
+ * @returns {{projets:{group:object, items:object[]}[], chantiers:{group:object, items:object[]}[]}}
  */
 export function filterChoices(model, f, prefs) {
   const hidden = new Set(prefs.hiddenProjects);
   const projets = model.tree
-    .filter((cat) => !f.categorie || cat.key === f.categorie)
     .map((cat) => ({
       group: cat,
       items: cat.children.filter((p) => projetShown(model, p, f, hidden, targetOf(f, prefs))),
@@ -334,7 +287,7 @@ export function filterChoices(model, f, prefs) {
     .filter((p) => !f.projet || p.key === f.projet)
     .map((p) => ({ group: p, items: p.children.filter((c) => c.kind === 'chantier') }))
     .filter((g) => g.items.length);
-  return { categories: model.tree, projets, chantiers, ...extraChoices(model, projets) };
+  return { projets, chantiers, ...extraChoices(model, projets) };
 }
 
 /**
@@ -375,7 +328,7 @@ export function usedTags(model) {
 }
 
 /**
- * Filtres cohérents avec le modèle : une catégorie, un projet ou un chantier inconnu, d'un autre niveau, ou hors
+ * Filtres cohérents avec le modèle : un projet ou un chantier inconnu, d'un autre niveau, ou hors
  * du niveau choisi au-dessus, est retiré (préférence ancienne, donnée supprimée, choix en cascade).
  * @returns {object} les mêmes filtres s'il n'y a rien à retirer, sinon une copie corrigée
  */
@@ -384,58 +337,37 @@ export function validFilters(model, f) {
     const n = key ? model.nodes.get(key) : null;
     return n?.kind === kind ? n : null;
   };
-  const cat = at(f.categorie, 'categorie');
-  // Ancienne famille d'un produit de données (« F:<titre du projet> », devenue « C:<titre> ») sans projet ni
-  // chantier choisi : c'était un projet, retrouvé par son titre
-  if (!cat && f.categorie?.startsWith('C:') && !f.projet && !f.chantier) {
-    const title = f.categorie.slice(2);
-    const p = [...model.nodes.values()].find((n) => n.kind === 'projet' && n.title === title);
-    if (p) return { ...f, categorie: '', projet: p.key };
-  }
   const projet = at(f.projet, 'projet');
-  const projetOk = projet && (!cat || projet.parentKey === cat.key);
+  const projetOk = Boolean(projet);
   const ch = at(f.chantier, 'chantier');
-  const chOk =
-    ch && (projetOk ? ch.parentKey === projet.key : !cat || model.nodes.get(ch.parentKey)?.parentKey === cat.key);
+  const chOk = Boolean(ch) && (!projetOk || ch.parentKey === projet.key);
   const respOk = f.responsable === null || f.responsable === undefined || model.people.has(f.responsable);
   const demOk = !f.demandeur || [...model.projects.values()].some((p) => hasDemandeur(p, f.demandeur));
   const tagOk = !f.tag || usedTags(model).includes(f.tag);
   const out = {
     ...f,
-    categorie: cat ? f.categorie : '',
     projet: projetOk ? f.projet : '',
     chantier: chOk ? f.chantier : '',
     ...(respOk ? {} : { responsable: null }),
     ...(demOk ? {} : { demandeur: '' }),
     ...(tagOk ? {} : { tag: '' }),
   };
-  return out.categorie === f.categorie &&
-    out.projet === f.projet &&
-    out.chantier === f.chantier &&
-    respOk &&
-    demOk &&
-    tagOk
-    ? f
-    : out;
+  return out.projet === f.projet && out.chantier === f.chantier && respOk && demOk && tagOk ? f : out;
 }
 
 export function activeFilterChips(f, model) {
   const chips = [];
   const node = (field) => chips.push({ field, label: model.nodes.get(f[field])?.title ?? f[field] });
   if (f.search) chips.push({ field: 'search', label: `« ${f.search} »` });
-  if (f.categorie) node('categorie');
   if (f.projet) node('projet');
   if (f.chantier) node('chantier');
   if (f.person) chips.push({ field: 'person', label: model.people.get(f.person)?.nom ?? String(f.person) });
-  if (f.profile) chips.push({ field: 'profile', label: f.profile });
   if (f.responsable)
     chips.push({ field: 'responsable', label: model.people.get(f.responsable)?.nom ?? String(f.responsable) });
   if (f.demandeur) chips.push({ field: 'demandeur', label: f.demandeur });
   if (f.tag) chips.push({ field: 'tag', label: f.tag });
   if (f.statuses.length) chips.push({ field: 'statuses', label: f.statuses.join(', ') });
   if (f.scope === 'chantiers') chips.push({ field: 'scope', label: 'Mes chantiers' });
-  if (f.includeOutOfScope) chips.push({ field: 'includeOutOfScope', label: 'Hors périmètre ISD inclus' });
-  if (f.isdOnly) chips.push({ field: 'isdOnly', label: 'ISD seulement' });
   return chips;
 }
 
@@ -505,15 +437,13 @@ const REMOVED_VIEWS = new Set(['portfolio']);
 const keptView = (v, fallback) => (REMOVED_VIEWS.has(v) ? fallback : v);
 
 /**
- * Anciens filtres « famille » et « produit » (avant le vocabulaire de la Feuille) : la famille devient la catégorie
- * de même titre ; un produit « P<id> » était un projet, un produit « P<id>/C<id> » (produit de données) un chantier.
- * Une clé qui ne correspond plus à rien est retirée par validFilters une fois le modèle chargé.
+ * Anciens filtres « produit » (avant le vocabulaire de la Feuille) : un produit « P<id> » était un projet, un
+ * produit « P<id>/C<id> » (produit de données) un chantier. Une clé qui ne correspond plus à rien est retirée par
+ * validFilters une fois le modèle chargé.
  */
 function legacyFilters(f) {
-  const fam = typeof f.family === 'string' && f.family.startsWith('F:') ? `C:${f.family.slice(2)}` : '';
   const prod = typeof f.product === 'string' ? f.product : '';
   return {
-    categorie: fam,
     projet: /^P\d+$/.test(prod) ? prod : '',
     chantier: /^P\d+\/C\d+$/.test(prod) ? prod : '',
   };
@@ -558,17 +488,13 @@ function sanitizePrefs(saved) {
     statsQualityOpen: s.statsQualityOpen === true,
     filters: {
       search: textOr(f.search, ''),
-      categorie: textOr(f.categorie, legacy.categorie),
       projet: textOr(f.projet, legacy.projet),
       chantier: textOr(f.chantier, legacy.chantier),
       person: idOrNull(f.person),
-      profile: PROFILE_KEYS.includes(f.profile) ? f.profile : null,
       statuses: Array.isArray(f.statuses) && f.statuses.every((x) => typeof x === 'string') ? [...f.statuses] : [],
       // Ancien périmètre « Mes tâches » (tasks) et ancienne case « Mes chantiers » (mine) : « Mes chantiers », qui
       // couvre aussi les chantiers où l'on a une tâche (les tâches personnelles sont dans l'onglet « Mes tâches »)
       scope: SCOPES.includes(f.scope) ? f.scope : f.scope === 'tasks' || f.mine === true ? 'chantiers' : 'all',
-      includeOutOfScope: f.includeOutOfScope === true,
-      isdOnly: f.isdOnly === true,
       responsable: idOrNull(f.responsable),
       demandeur: textOr(f.demandeur, '').trim(),
       tag: textOr(f.tag, ''),

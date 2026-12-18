@@ -80,11 +80,10 @@ EDS ». Interface en français uniquement. Aucune étape de construction : modul
   Domaine ISD = nom contenant « ISD » (personnes, sinon choix de Team.Domaine), calculé une fois (`model.isdDomain`),
   jamais de repli sur un autre Domaine (il fixe les écritures). Périmètre : responsable du projet, rôles de chantier
   et de tâche pour toute l'équipe ; sponsor et contributeur clé pour les profils ISD seulement.
-  La règle (`taskInvolvesIsd`, `chantierInvolvesIsd`, `projectInvolvesIsd` de model.js) sert aussi au filtre « ISD seulement »
-  (`isdOnly`), qui masque chantiers et tâches sans personne ISD dans les projets affichés.
+  La règle (`taskInvolvesIsd`, `chantierInvolvesIsd`, `projectInvolvesIsd` de model.js) fixe le périmètre ISD.
   Les sélecteurs d'ajout ne proposent que l'équipe ISD ; les personnes hors ISD déjà saisies dans la Feuille restent
   affichées et conservées. Personne : `isdTeam` = membre actif de l'équipe ISD (périmètre ISD, `inScope`, écritures) ;
-  `isd` = profil ISD actif seul (DE, DA, DS, PO). Profils affichés (filtre Profil, charge et capacité par profil des
+  `isd` = profil ISD actif seul (DE, DA, DS, PO). Profils affichés (charge et capacité par profil des
   Statistiques, plan de charge) : `PROFILE_KEYS` / `profileKey` de kanban-data.js, PO, DA, DS, DE puis Mgmt (Management ISD actif,
   teinte `--viz-mgmt`). Règles d'affichage : README.
 - Vues : le Gantt montre aussi projets et chantiers sans tâche (état vide sur l'arbre, `TREE_VIEWS` de main.js) ;
