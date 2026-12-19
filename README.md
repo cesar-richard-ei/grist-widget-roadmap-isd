@@ -108,6 +108,12 @@ La CSP n'autorise que la même origine et l'instance Grist `https://grist.numeri
 - **Export PDF** : bouton « Exporter en PDF » dans l'en-tête, à droite de la recherche et le plus étroit possible
   (`width: min-content`), affiché dans le Gantt seulement. Il demande l'export au Gantt par l'événement
   `roadmap:export-pdf` (`EXPORT_PDF_EVENT` de `core/gantt-data.js`) et passe en occupé pendant la préparation.
+  Le calque des dépendances n'est pas imprimé : la capture déformait les liens (`printableCopy` de `views/gantt.js`).
+- **Tags** : un tag ajouté à un chantier est ajouté dans le même lot à toutes ses tâches et sous-tâches ; ajouté à une
+  tâche, à ses sous-tâches (`core/tags-propagate.js`). Seuls les ajouts se propagent (jamais un retrait), un enfant qui
+  porte déjà le tag n'est pas touché, les éléments liés par dépendance non plus. Un enfant à cellule illisible ou déjà à
+  30 tags est laissé tel quel et compté dans le message d'enregistrement. « Annuler » remet aussi les enfants. Le filtre
+  Tag retient les descendants de l'élément étiqueté.
 - **Couleur du Gantt** (« Couleur par » : Étape, Statut ou **Chantier**, par défaut ; un choix enregistré est
   gardé) : en mode Chantier, chaque chantier prend une des 7 teintes `--viz-ch-1` à `--viz-ch-7`, attribuées par
   projet sur tous ses chantiers triés par titre (au-delà de 7, les teintes se recyclent ; un filtre ne change jamais
