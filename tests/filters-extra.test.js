@@ -223,3 +223,17 @@ test('« Je suis… » : premier choix → périmètre du profil, onglet inchang
   const again = choosePerson(choosePerson(po, null), 1, m.people.get(1));
   assert.equal(again.filters.scope, 'chantiers');
 });
+
+test('tag : un tag posé sur un chantier ou une tâche retient ses descendants, pas les éléments liés', () => {
+  const raw = feuille();
+  const { Tasks, Chantiers } = raw.tables;
+  Tasks.tags = Tasks.id.map((id) => (id === 1000 ? ['L', 'acces'] : null));
+  Chantiers.tags = Chantiers.id.map((id) => (id === 200 ? ['L', 'prog'] : null));
+  const model = buildModel(raw);
+  const by = (tag) =>
+    [...applyFilters(model, { ...DEFAULT_FILTERS, tag }, DEFAULT_PREFS).taskIds].sort((a, b) => a - b);
+  assert.deepEqual(by('acces'), [1000, 1001, 1002]);
+  const prog = by('prog');
+  assert.ok(prog.length > 0);
+  assert.ok(prog.every((id) => Tasks.Chantier[Tasks.id.indexOf(id)] === 200));
+});
