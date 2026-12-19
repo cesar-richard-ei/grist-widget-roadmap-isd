@@ -2227,7 +2227,10 @@ test(
     assert.deepEqual(await tagChips(), [['Projet pilote', true]]);
     await clickOn('#btn-form-save');
     await until(`W.__writes.length === 1`);
-    assert.deepEqual((await writes())[0], [['UpdateRecord', 'Chantiers', id, { tags: ['L', 'Projet pilote'] }]]);
+    // Le tag ajouté au chantier part aussi sur ses tâches, dans le même lot
+    const [chantier, ...derived] = (await writes())[0];
+    assert.deepEqual(chantier, ['UpdateRecord', 'Chantiers', id, { tags: ['L', 'Projet pilote'] }]);
+    assert.ok(derived.length > 0 && derived.every((a) => a[1] === 'Tasks'));
   },
 );
 
