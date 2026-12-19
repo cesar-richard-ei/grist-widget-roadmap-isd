@@ -127,6 +127,8 @@ EDS ». Interface en français uniquement. Aucune étape de construction : modul
   seulement après confirmation de ce contenu (`replaceTags`). Le writer contrôle lui-même la ligne avant d'écrire
   des tags, « Annuler » compris (qui saute alors les tags et le signale) : ligne relue par l'appelant pour cet envoi
   (`fresh`, une seule lecture), sinon table relue (échec : refus `tags-relecture`), données chargées en mode essai.
+  Propagation : un tag ajouté à un chantier ou à une tâche part aussi sur ses descendants dans le même lot
+  (`core/tags-propagate.js`, table relue avant l'envoi, ajouts seulement, cellule illisible ou 30 tags : sautée et comptée).
   Les tags ne s'enregistrent jamais sans vérification : « Enregistrer sans vérifier » n'envoie que les autres champs
   et le dit. Annonces des tags dans `#drawer-live`, région persistante du panneau (hors du contenu redessiné).
 - À tester dans le document de test avec le vrai Grist : messages d'erreur réels, droits (lecteur, règles d'accès),
