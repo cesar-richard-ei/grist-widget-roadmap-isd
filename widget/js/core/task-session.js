@@ -10,6 +10,7 @@ import { DEFAULT_TIMEOUT_MS, WriteFailed, WriteRefused, withTimeout } from './gr
 import { chantierStatusChanges, reattachRows, taskLinksFromTable } from './chantier-form.js';
 import { moveRows } from './create-form.js';
 import { mergeTags, mergeTagsChange } from './tags-edit.js';
+import { addedTags, propagationRows } from './tags-propagate.js';
 import { diffDraft, statusChanges } from './task-form.js';
 
 const pick = (obj, keys) => Object.fromEntries(keys.map((k) => [k, obj[k]]));
@@ -179,8 +180,36 @@ export async function runSave(snap) {
       const plan = reattachRows(taskLinksFromTable(raw), taskId, changes.Projets, snap.reattachTo ?? null);
       also = plan.also.length ? plan.also : undefined;
     }
+    let skippedTags = 0;
+    // Tags ajoutés à un chantier ou une tâche : propagés à ses descendants, sur la table Tasks relue juste avant l'envoi
+    if (writer.mode === 'on' && 'tags' in changes && snap.readTable) {
+      const added = addedTags(before.tags, changes.tags);
+      if (added.length) {
+        let raw;
+        try {
+          raw = await withTimeout(snap.readTable('Tasks'), ms, () => new Error(`délai de ${ms / 1000} s dépassé`));
+        } catch (err) {
+          return { kind: 'reread-failed', error: String(err?.message ?? err) };
+        }
+        const plan = propagationRows(raw, { table, id: taskId, added });
+        skippedTags = plan.skipped;
+        const rows = new Map((also ?? []).map((r) => [`${r.table}:${r.id}`, r]));
+        for (const r of plan.also) {
+          const prev = rows.get(`${r.table}:${r.id}`);
+          if (prev)
+            rows.set(`${r.table}:${r.id}`, {
+              ...prev,
+              changes: { ...prev.changes, ...r.changes },
+              before: { ...prev.before, ...r.before },
+            });
+          else rows.set(`${r.table}:${r.id}`, r);
+        }
+        also = rows.size ? [...rows.values()] : undefined;
+      }
+    }
     return {
       kind: 'saved',
+      skippedTags,
       entry: await writer.update(table, taskId, changes, {
         before,
         period,

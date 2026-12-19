@@ -519,7 +519,8 @@ export function createTaskEditor(deps) {
       const stillHere = st === cur;
       const next = cur.pendingLeave;
       if (stillHere) st = null;
-      announce(result.entry, 'toast.saved');
+      if (result.skippedTags) announce(result.entry, 'toast.savedTagsSkipped', { n: result.skippedTags });
+      else announce(result.entry, 'toast.saved');
       if (stillHere) {
         if (next) next();
         else deps.showRead(cur.ref);

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Tags added to a chantier or a task are also added to its tasks and sub-tasks, in the same batch.
 - PDF export: the dependency layer is not printed (the capture displaced the links).
 - Gantt: new `ganttDeps` preference (on by default) and checkbox in the preferences panel to hide the dependency lines.
 - Gantt: dependency lines between the bars of the displayed rows (end of the task depended on to the start of the
