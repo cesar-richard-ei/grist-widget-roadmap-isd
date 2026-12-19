@@ -1068,6 +1068,8 @@ const FR = Object.freeze({
   'form.refused.meta': 'les types des colonnes n’ont pas pu être lus',
 
   'toast.saved': 'Modifications enregistrées.',
+  'toast.savedTagsSkipped':
+    'Modifications enregistrées. {n} sous-élément(s) n’ont pas reçu le tag (cellule illisible ou trop de tags).',
   'toast.savedDry': 'Mode essai : modification notée, rien n’a été envoyé.',
   // P-UX-6 : statut depuis la carte du Kanban, la ligne du Tableau et la ligne de Mes tâches
   'quickStatus.menu': 'Statut de « {titre} »',
