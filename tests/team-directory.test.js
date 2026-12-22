@@ -11,6 +11,7 @@ import {
   isdDomain,
   isValidEmail,
   personItems,
+  meChoices,
   pickerGroups,
   roleShort,
   roleSummary,
@@ -311,4 +312,26 @@ test('pickerGroups : Management inactif exclu, groupe vide omis', () => {
     pickerGroups(model).some((g) => g.role === 'Management'),
     false,
   );
+});
+
+test('meChoices : équipe active groupée par Domaine, « sans Domaine » en dernier, personne enregistrée gardée', () => {
+  const model = {
+    people: new Map(
+      [
+        { id: 1, nom: 'Zoé', actif: true, domaine: 'SAT' },
+        { id: 2, nom: 'Adam', actif: true, domaine: 'SAT' },
+        { id: 3, nom: 'Inès', actif: true, domaine: '' },
+        { id: 4, nom: 'Paul', actif: false, domaine: 'Direction' },
+        { id: 5, nom: 'Luc', actif: true, domaine: 'Direction' },
+      ].map((p) => [p.id, p]),
+    ),
+    estimation: { ids: new Set() },
+  };
+  const names = (g) => g.map((x) => [x.domaine, x.people.map((p) => p.nom)]);
+  assert.deepEqual(names(meChoices(model)), [
+    ['Direction', ['Luc']],
+    ['SAT', ['Adam', 'Zoé']],
+    ['', ['Inès']],
+  ]);
+  assert.deepEqual(names(meChoices(model, 4))[0], ['Direction', ['Luc', 'Paul']]);
 });

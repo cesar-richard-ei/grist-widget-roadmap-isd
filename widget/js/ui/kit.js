@@ -1,6 +1,6 @@
 /** Briques communes de la coquille : gabarit sûr, icônes, badges, constantes, personnes ISD, focus. */
 import { html, raw } from '../core/sanitize.js';
-import { pickerGroups } from '../core/team-directory.js';
+import { meChoices } from '../core/team-directory.js';
 import { label, statusLabel } from '../labels.js';
 
 /** Onglets, dans l'ordre de la spec ; « Mes tâches » (vue personnelle, P-UX-1) en tête. */
@@ -55,9 +55,6 @@ export function statusBadge(status) {
   return h`<span class="fr-badge fr-badge--sm fr-badge--no-icon ${raw(variant)}">${statusLabel(status)}</span>`;
 }
 
-/** Personnes des sélecteurs groupées par profil (PO, DA, DS, DE) puis Management (voir pickerGroups). */
-export const isdPeopleByProfile = pickerGroups;
-
 /**
  * Badge écrit du rôle d'une personne (« PO », « DE », « Mgmt »…) ; « Mgmt » porte le libellé complet
  * « Management » en infobulle et pour les lecteurs d'écran.
@@ -73,11 +70,11 @@ export function roleSpan(cls, role) {
 /** Texte complet d'un rôle (infobulles, lecteurs d'écran) : « Management » plutôt que « Mgmt ». */
 export const roleFullText = (role) => label(`profile.group.${role}`);
 
-/** Options d'une liste de personnes ISD groupées par profil. */
+/** Options d'une liste de personnes de l'équipe groupées par Domaine (voir meChoices). */
 export function personOptions(model, selected, emptyLabel) {
-  const groups = isdPeopleByProfile(model).map(
+  const groups = meChoices(model, selected).map(
     (g) =>
-      h`<optgroup label="${label(`profile.group.${g.role}`)}">
+      h`<optgroup label="${g.domaine || label('team.noDomain')}">
         ${g.people.map(
           (p) =>
             h`<option value="${p.id}" ${raw(p.id === selected ? 'selected' : '')}>
