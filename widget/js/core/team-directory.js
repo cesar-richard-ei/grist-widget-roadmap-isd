@@ -93,6 +93,27 @@ export function pickerGroups(model) {
   return PICKER_GROUPS.map((role) => ({ role, people: members(role) })).filter((g) => g.people.length);
 }
 
+/**
+ * Personnes proposées à « Je suis… » : toute la Team active, hors personnes estimation, groupées par Domaine
+ * (Team.Domaine, ordre alphabétique, « sans Domaine » en dernier), personnes par nom. La personne déjà choisie reste
+ * proposée même devenue inactive.
+ * @param {object} model
+ * @param {number|null} [keep] personne enregistrée
+ * @returns {{domaine:string, people:object[]}[]}
+ */
+export function meChoices(model, keep = null) {
+  const byDomain = new Map();
+  for (const p of [...model.people.values()].sort(byName)) {
+    if (!(p.actif || p.id === keep) || isEstimationPerson(model, p.id)) continue;
+    const d = p.domaine || '';
+    if (!byDomain.has(d)) byDomain.set(d, []);
+    byDomain.get(d).push(p);
+  }
+  return [...byDomain]
+    .map(([domaine, people]) => ({ domaine, people }))
+    .sort((a, b) => (a.domaine === '') - (b.domaine === '') || collator.compare(a.domaine, b.domaine));
+}
+
 /** Ordre des rôles (onglet Équipe) : profils ISD, puis Management ; les autres rôles suivent. */
 export const ROLE_ORDER = Object.freeze(['DE', 'DA', 'DS', 'PO Data', 'Management']);
 

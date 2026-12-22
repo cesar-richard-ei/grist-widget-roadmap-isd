@@ -6,17 +6,18 @@
 import { shouldPromptMe } from '../core/filters.js';
 import { raw } from '../core/sanitize.js';
 import { label } from '../labels.js';
-import { h, icon, ICONS, isdPeopleByProfile, keepFocus, personOptions, THEMES } from './kit.js';
+import { meChoices } from '../core/team-directory.js';
+import { h, icon, ICONS, keepFocus, personOptions, THEMES } from './kit.js';
 
 /** Vrai si le thème rendu est sombre (attribut posé par main.js et theme-boot.js). */
 const isDark = () => document.documentElement.getAttribute('data-fr-theme') === 'dark';
 
 /**
- * Invite non bloquante « Qui êtes-vous ? » : personnes ISD groupées par profil, bouton « Passer ».
+ * Invite non bloquante « Qui êtes-vous ? » : toute l'équipe groupée par Domaine, bouton « Passer ».
  * Boîte de dialogue non modale, ancrée sous « Je suis… » ; le reste du widget reste utilisable.
  */
 export function meInviteHtml(model) {
-  const groups = isdPeopleByProfile(model);
+  const groups = meChoices(model);
   return h`<div
     id="me-invite"
     class="popover popover--end me-invite"
@@ -30,9 +31,9 @@ export function meInviteHtml(model) {
     <p id="me-invite-help" class="popover__help">${label('me.invite.help')}</p>
     <div class="me-invite__groups">
       ${groups.map(
-        (g) =>
-          h`<section class="me-invite__group" aria-labelledby="me-invite-g-${g.role}">
-            <h3 id="me-invite-g-${g.role}" class="me-invite__role">${label(`profile.group.${g.role}`)}</h3>
+        (g, i) =>
+          h`<section class="me-invite__group" aria-labelledby="me-invite-g-${i}">
+            <h3 id="me-invite-g-${i}" class="me-invite__role">${g.domaine || label('team.noDomain')}</h3>
             <ul class="list me-invite__list">
               ${g.people.map(
                 (p) =>
@@ -104,7 +105,7 @@ export function createHeader(root, on, popovers) {
   let inviteOpen = false;
 
   function render(model, prefs, edit = { mode: 'off', reason: 'off', count: 0 }) {
-    inviteOpen = shouldPromptMe(prefs) && isdPeopleByProfile(model).length > 0;
+    inviteOpen = shouldPromptMe(prefs) && meChoices(model).length > 0;
     const dark = isDark();
     const projects = [...model.projects.values()]
       .filter((p) => p.inScope)

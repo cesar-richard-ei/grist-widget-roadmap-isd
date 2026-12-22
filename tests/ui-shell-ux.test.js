@@ -46,23 +46,22 @@ test('titre de vue : titre h2, sous-titre et contrôles à droite ; texte échap
   assert.match(frag, /<div class="view-heading__sub"><p role="status">3 tâches<\/p><\/div>/);
 });
 
-test('invite « Qui êtes-vous ? » : dialogue non modal nommé, personnes ISD par profil, « Passer »', () => {
+test('invite « Qui êtes-vous ? » : dialogue non modal nommé, toute l’équipe active groupée par Domaine, « Passer »', () => {
   const out = meInviteHtml(buildModel(feuille())).toString();
   assert.match(out, /role="dialog"/);
   assert.match(out, /aria-modal="false"/);
   assert.match(out, /aria-labelledby="me-invite-title"/);
   assert.match(out, /aria-describedby="me-invite-help"/);
   assert.match(out, /<h2 id="me-invite-title"[^>]*>Qui êtes-vous \?<\/h2>/);
-  // Profils dans l'ordre PO, DA, DS, DE ; seules les personnes ISD actives (Carl DS inactif, Dora hors ISD absents)
-  const roles = [...out.matchAll(/class="me-invite__role">([^<]+)</g)].map((m) => m[1]);
-  assert.deepEqual(roles, ['PO', 'DA', 'DE', 'Management']); // libellé affiché « PO » (P3-6)
+  // Un groupe par Domaine (ordre alphabétique), personnes inactives absentes, hors ISD comprises
+  const domains = [...out.matchAll(/class="me-invite__role">([^<]+)</g)].map((m) => m[1]);
+  assert.deepEqual(domains, ['BNDMR', 'Ingénierie et sciences des données - ISD', 'Domaine non renseigné']);
   const picks = [...out.matchAll(/data-me-pick="(\d+)">([^<]+)</g)].map((m) => [Number(m[1]), m[2]]);
-  assert.deepEqual(picks, [
-    [2, 'Bob PO'],
-    [5, 'Eve DA'],
-    [1, 'Alice DE'],
-    [6, 'Fanny Manager'], // Management du Domaine ISD (Gus, BNDMR, absent)
-  ]);
+  assert.ok(
+    picks.some(([id]) => id === 4),
+    'Dora (hors ISD) est proposée',
+  );
+  assert.ok(!picks.some(([id]) => id === 3), 'Carl (inactif) est absent');
   assert.match(out, /data-me-skip[^>]*>\s*Passer\s*</);
 });
 

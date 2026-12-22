@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- « Qui êtes-vous ? » and the « Je suis… » list offer the whole active Team, grouped by Domaine (`Team.Domaine`, alphabetical,
+  « Domaine non renseigné » last), instead of the ISD team by profile (`meChoices`). « Passer » and the saved choice are unchanged.
 - Tags added to a chantier or a task are also added to its tasks and sub-tasks, in the same batch.
 - PDF export: the dependency layer is not printed (the capture displaced the links).
 - Gantt: new `ganttDeps` preference (on by default) and checkbox in the preferences panel to hide the dependency lines.
