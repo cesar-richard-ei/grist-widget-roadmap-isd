@@ -94,24 +94,33 @@ export function pickerGroups(model) {
 }
 
 /**
- * Personnes proposées à « Je suis… » : toute la Team active, hors personnes estimation, groupées par Domaine
- * (Team.Domaine, ordre alphabétique, « sans Domaine » en dernier), personnes par nom. La personne déjà choisie reste
- * proposée même devenue inactive.
+ * Personnes proposées à « Je suis… » : toute la Team active, hors personnes estimation, groupées par Domaine.
+ * Les Domaines de la table Domaines_et_poles viennent d'abord, dans son ordre et avec son orthographe (rapprochement
+ * par nom sans accents ni casse) ; les autres suivent par ordre alphabétique, « sans Domaine » en dernier. Personnes
+ * par nom ; la personne déjà choisie reste proposée même devenue inactive.
  * @param {object} model
  * @param {number|null} [keep] personne enregistrée
  * @returns {{domaine:string, people:object[]}[]}
  */
 export function meChoices(model, keep = null) {
+  const known = new Map((model.domainOrder ?? []).map((d, i) => [normalize(d), { name: d, rank: i }]));
   const byDomain = new Map();
   for (const p of [...model.people.values()].sort(byName)) {
     if (!(p.actif || p.id === keep) || isEstimationPerson(model, p.id)) continue;
-    const d = p.domaine || '';
+    const d = known.get(normalize(p.domaine || ''))?.name ?? (p.domaine || '');
     if (!byDomain.has(d)) byDomain.set(d, []);
     byDomain.get(d).push(p);
   }
+  const rank = (d) => known.get(normalize(d))?.rank ?? Infinity;
   return [...byDomain]
     .map(([domaine, people]) => ({ domaine, people }))
-    .sort((a, b) => (a.domaine === '') - (b.domaine === '') || collator.compare(a.domaine, b.domaine));
+    .sort(
+      (a, b) =>
+        (a.domaine === '') - (b.domaine === '') ||
+        (rank(a.domaine) === rank(b.domaine)
+          ? collator.compare(a.domaine, b.domaine)
+          : rank(a.domaine) - rank(b.domaine)),
+    );
 }
 
 /** Ordre des rôles (onglet Équipe) : profils ISD, puis Management ; les autres rôles suivent. */

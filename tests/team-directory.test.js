@@ -335,3 +335,22 @@ test('meChoices : équipe active groupée par Domaine, « sans Domaine » en der
   ]);
   assert.deepEqual(names(meChoices(model, 4))[0], ['Direction', ['Luc', 'Paul']]);
 });
+
+test('meChoices : ordre et orthographe de Domaines_et_poles, les autres Domaines ensuite', () => {
+  const model = {
+    people: new Map(
+      [
+        { id: 1, nom: 'Zoé', actif: true, domaine: 'sat' },
+        { id: 2, nom: 'Adam', actif: true, domaine: 'Autre' },
+        { id: 3, nom: 'Inès', actif: true, domaine: 'Direction' },
+        { id: 4, nom: 'Luc', actif: true, domaine: '' },
+      ].map((p) => [p.id, p]),
+    ),
+    estimation: { ids: new Set() },
+    domainOrder: ['Direction', 'SAT'],
+  };
+  assert.deepEqual(
+    meChoices(model).map((g) => g.domaine),
+    ['Direction', 'SAT', 'Autre', ''],
+  );
+});

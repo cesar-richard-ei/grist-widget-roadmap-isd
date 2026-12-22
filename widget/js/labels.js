@@ -34,6 +34,10 @@ const FR = Object.freeze({
   'schema.consequence.Team.role': 'les personnes ISD ne peuvent pas être reconnues.',
   'schema.consequence.Team.capaciteHebdo': 'une capacité de 35 h par semaine est utilisée pour tous.',
   'schema.consequence.table.Tasks': 'aucune tâche ne peut être affichée.',
+  'schema.consequence.table.Domaines_et_poles':
+    'les domaines des listes de personnes ne suivent pas l’ordre de la Feuille.',
+  'schema.consequence.Domaines_et_poles.Domaine':
+    'les domaines des listes de personnes ne suivent pas l’ordre de la Feuille.',
   'schema.consequence.table.Team': 'aucune personne ne peut être affichée.',
   'schema.consequence.table.Projects': 'les projets ne peuvent pas être affichés.',
   'schema.consequence.table.Chantiers': 'les chantiers ne peuvent pas être affichés.',

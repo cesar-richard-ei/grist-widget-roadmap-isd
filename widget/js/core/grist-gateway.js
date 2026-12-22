@@ -56,6 +56,7 @@ export const REQUIRED = Object.freeze({
     'Chantier_Criteres_de_succes',
   ],
   Disponibilites: ['membre', 'dateDebut', 'dateFin', 'dispo'],
+  Domaines_et_poles: ['Domaine'],
 });
 
 /**
@@ -70,7 +71,7 @@ export const OPTIONAL_COLUMNS = Object.freeze({
 });
 
 /** Tables dont l'absence n'empêche pas l'affichage. */
-export const OPTIONAL_TABLES = Object.freeze(['Disponibilites']);
+export const OPTIONAL_TABLES = Object.freeze(['Disponibilites', 'Domaines_et_poles']);
 
 /** Tables de la Feuille indispensables à l'affichage. */
 export const USER_TABLES = Object.freeze(Object.keys(REQUIRED).filter((t) => !OPTIONAL_TABLES.includes(t)));

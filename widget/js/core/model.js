@@ -331,6 +331,10 @@ export function buildModel(raw) {
     people,
     /** Domaine ISD (isdDomainOf), calculé une fois : équipe ISD, périmètre, sélecteurs, onglet Équipe. */
     isdDomain: isdName,
+    /** Domaines dans l'ordre de la table Domaines_et_poles (vide si la table est absente). */
+    domainOrder: rows(t.Domaines_et_poles)
+      .map((r) => text(r.Domaine))
+      .filter(Boolean),
     // Personnes estimation (Team.aph = ESTIMATION_APH, actives) : toutes exemptées de la borne de 1 ETP
     estimation: estimationOf(people.values()),
     projects,

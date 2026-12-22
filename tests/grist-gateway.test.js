@@ -29,13 +29,14 @@ function fakeGrist(tables) {
 }
 const full = (t) => Object.fromEntries([['id', [1]], ...REQUIRED[t].map((c) => [c, [null]])]);
 
-test('fetchAll lit les 5 tables et les choix, sans problème', async () => {
+test('fetchAll lit les 6 tables et les choix, sans problème', async () => {
   const g = fakeGrist({
     Team: full('Team'),
     Projects: full('Projects'),
     Chantiers: full('Chantiers'),
     Tasks: full('Tasks'),
     Disponibilites: full('Disponibilites'),
+    Domaines_et_poles: full('Domaines_et_poles'),
     _grist_Tables: { id: [1, 2], tableId: ['Tasks', 'Chantiers'] },
     _grist_Tables_column: {
       id: [1, 2, 3],
@@ -58,6 +59,7 @@ test('colonne renommée et table optionnelle absente : signalées, pas d’excep
   assert.deepEqual(raw.problems, [
     { table: 'Tasks', column: 'charges', optional: false },
     { table: 'Disponibilites', column: null, optional: true, error: 'KeyError Disponibilites' },
+    { table: 'Domaines_et_poles', column: null, optional: true, error: 'KeyError Domaines_et_poles' },
   ]);
   assert.deepEqual(raw.choices, {});
   assert.ok(raw.tables.Tasks);
@@ -254,6 +256,7 @@ test('colonnes facultatives (email, n_1, Domaine, type) : jamais signalées, lue
     Chantiers: full('Chantiers'),
     Tasks: full('Tasks'),
     Disponibilites: full('Disponibilites'),
+    Domaines_et_poles: full('Domaines_et_poles'),
   });
   const raw = await createGateway(g).fetchAll();
   assert.deepEqual(raw.problems, []);

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- « Qui êtes-vous ? » and « Je suis… »: the Domaines follow the order and spelling of the Domaines_et_poles table (read-only,
+  optional, matched by name without accents or case); other Domaines come after, alphabetical.
 - « Qui êtes-vous ? » and the « Je suis… » list offer the whole active Team, grouped by Domaine (`Team.Domaine`, alphabetical,
   « Domaine non renseigné » last), instead of the ISD team by profile (`meChoices`). « Passer » and the saved choice are unchanged.
 - Tags added to a chantier or a task are also added to its tasks and sub-tasks, in the same batch.
