@@ -106,6 +106,7 @@ const SCHEMA = {
     ['type', 'Text'],
     ['commentaire', 'Text'],
   ],
+  Domaines_et_poles: [['Domaine', 'Text']],
 };
 
 /** Personnes inventées : tous les profils ISD, Management ISD, une personne inactive, des personnes hors ISD. */
@@ -403,6 +404,10 @@ export function syntheticSnapshot(today = new Date(), { aph = false } = {}) {
     Disponibilites: columnar(
       dispos,
       SCHEMA.Disponibilites.map(([c]) => c),
+    ),
+    Domaines_et_poles: columnar(
+      [{ id: 1, Domaine: ISD }],
+      SCHEMA.Domaines_et_poles.map(([c]) => c),
     ),
   };
   const tableIds = Object.keys(SCHEMA);
